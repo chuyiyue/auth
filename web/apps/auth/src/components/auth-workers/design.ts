@@ -35,7 +35,7 @@ export const fontSize = {
 };
 
 export const cardSx = {
-    borderRadius: 1,
+    borderRadius: "16px",
     border: "1px solid",
     borderColor: "divider",
     backgroundColor: "background.paper",
@@ -56,14 +56,14 @@ export const codeLayouts = {
         pageWidth: pageGridWidth,
         /** One surface per code, side by side. */
         columns: "repeat(auto-fill, minmax(290px, 1fr))",
-        gap: 1.25,
+        gap: 2,
         /** The code figure: large enough to read across a desk. */
         codeSize: 30,
         codeLineHeight: "34px",
         /** The card's own padding, per breakpoint. */
-        cardX: 2,
-        cardTop: 1.5,
-        cardBottom: 1.5,
+        cardX: 2.5,
+        cardTop: 2,
+        cardBottom: 2,
         cardGap: 1.25,
         issuerSize: 20,
     },
@@ -74,12 +74,12 @@ export const codeLayouts = {
          * one on a phone, where the list keeps its own single-column rule.
          */
         columns: "repeat(auto-fill, minmax(380px, 1fr))",
-        gap: 1.5,
+        gap: 2,
         codeSize: 40,
         codeLineHeight: "46px",
-        cardX: 2.5,
-        cardTop: 2,
-        cardBottom: 2,
+        cardX: 3,
+        cardTop: 2.5,
+        cardBottom: 2.5,
         cardGap: 1.5,
         issuerSize: 24,
     },

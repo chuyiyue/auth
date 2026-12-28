@@ -178,9 +178,60 @@ export const PageShell: React.FC<PageShellProps> = ({
                         xs: "calc(20px + env(safe-area-inset-bottom))",
                         sm: 3,
                     },
-                    gap: 2,
+                    gap: 2.5,
                 }}
             >
+                {backTo && !centred && (
+                    <Stack
+                        component="nav"
+                        direction="row"
+                        aria-label="breadcrumb"
+                        sx={{ alignItems: "center", gap: 0.5, pt: 0.5 }}
+                    >
+                        <Box
+                            component="button"
+                            type="button"
+                            onClick={() =>
+                                void router.push(
+                                    router.query.from === "settings"
+                                        ? "/settings"
+                                        : backTo,
+                                )
+                            }
+                            sx={{
+                                border: 0,
+                                p: 0,
+                                background: "none",
+                                font: "inherit",
+                                fontSize: fontSize.caption,
+                                color: "text.muted",
+                                cursor: "pointer",
+                                "&:hover": { color: "text.base" },
+                            }}
+                        >
+                            {router.query.from === "settings" ||
+                            backTo == "/settings"
+                                ? t("settings")
+                                : t("aw_vault_codes_tab")}
+                        </Box>
+                        <HugeiconsIcon
+                            icon={ArrowRight01Icon}
+                            size={13}
+                            strokeWidth={2}
+                            style={{ color: "inherit", opacity: 0.55 }}
+                        />
+                        <Typography
+                            component="span"
+                            sx={{
+                                fontSize: fontSize.caption,
+                                fontWeight: "medium",
+                                color: "text.base",
+                            }}
+                        >
+                            {title}
+                        </Typography>
+                    </Stack>
+                )}
                 {(subtitle || centred) && (
                     <Stack
                         sx={{
@@ -193,7 +244,13 @@ export const PageShell: React.FC<PageShellProps> = ({
                     >
                         <Typography
                             component="h1"
-                            sx={{ m: 0, typography: "h6" }}
+                            sx={{
+                                m: 0,
+                                fontSize: "1.625rem",
+                                fontWeight: 600,
+                                lineHeight: "32px",
+                                letterSpacing: "-0.01em",
+                            }}
                         >
                             {title}
                         </Typography>
@@ -430,7 +487,8 @@ export const Card: React.FC<CardProps> = ({
     <Paper
         variant="outlined"
         sx={{
-            p: variant == "padded" ? 2 : 0,
+            p: variant == "padded" ? 3 : 0,
+            borderRadius: "16px",
             borderColor: "divider",
             overflow: "hidden",
             ...sx,
@@ -448,15 +506,25 @@ export const SectionHeader: React.FC<{
     title: string;
     description?: string;
     hint?: string;
+    icon?: IconType;
+    count?: number;
     end?: React.ReactNode;
     sx?: Style;
-}> = ({ title, description, hint, end, sx }) => (
+}> = ({ title, description, hint, icon, count, end, sx }) => (
     <Stack
         direction="row"
         sx={{ gap: 1, alignItems: "center", minWidth: 0, ...sx }}
     >
         <Stack sx={{ flex: 1, minWidth: 0, gap: 0.25 }}>
-            <Stack direction="row" sx={{ gap: 0.5, alignItems: "center" }}>
+            <Stack direction="row" sx={{ gap: 0.75, alignItems: "center" }}>
+                {icon && (
+                    <Box
+                        aria-hidden
+                        sx={{ display: "flex", flexShrink: 0, color: "text.muted" }}
+                    >
+                        <HugeiconsIcon icon={icon} size={17} strokeWidth={1.9} />
+                    </Box>
+                )}
                 <Typography
                     component="h2"
                     sx={{
@@ -468,6 +536,27 @@ export const SectionHeader: React.FC<{
                 >
                     {title}
                 </Typography>
+                {typeof count == "number" && (
+                    <Box
+                        component="span"
+                        sx={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            minWidth: 20,
+                            height: 20,
+                            px: 0.6,
+                            borderRadius: "999px",
+                            bgcolor: "fill.faint",
+                            fontSize: fontSize.micro,
+                            fontWeight: "medium",
+                            lineHeight: "15px",
+                            color: "text.muted",
+                        }}
+                    >
+                        {count}
+                    </Box>
+                )}
                 {hint && <InfoHint text={hint} />}
             </Stack>
             {description && (

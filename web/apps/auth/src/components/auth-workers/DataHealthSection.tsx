@@ -1,3 +1,4 @@
+import { SecurityCheckIcon } from "@hugeicons/core-free-icons";
 import type { DataHealth } from "@/services/auth-workers/sync/data-health";
 import { dryRunDataHealth } from "@/services/auth-workers/vault/vault-session";
 import { Stack, Typography } from "@mui/material";
@@ -95,7 +96,7 @@ export function DataHealthSection({
 
     return (
         <Stack component="section" sx={{ minWidth: 0, gap: 1 }}>
-            <SectionHeader title={t("aw_health_title")} />
+            <SectionHeader title={t("aw_health_title")} icon={SecurityCheckIcon} />
             <Card variant={empty ? "plain" : "padded"}>
                 <Stack
                     sx={

@@ -2,6 +2,9 @@ import {
     Alert02Icon,
     CheckmarkCircle02Icon,
     CircleIcon,
+    Archive01Icon,
+    FileExportIcon,
+    FilterIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Box, Stack, Typography } from "@mui/material";
@@ -159,7 +162,7 @@ const BackupCard: React.FC<{ workspace: ExportWorkspace }> = ({
         <Card>
             <Stack sx={{ gap: 1.5 }}>
                 <SectionHeader
-                    title={t("aw_backup_title")}
+                    title={t("aw_backup_title")} icon={Archive01Icon}
                     description={t("aw_backup_body")}
                 />
 
@@ -262,7 +265,7 @@ const ScopeSteps: React.FC<{
     const singleSource = readings.length < 2;
     return (
         <Stack sx={{ gap: 1 }}>
-            <SectionHeader title={t("aw_export_scope_title")} />
+            <SectionHeader title={t("aw_export_scope_title")} icon={FilterIcon} />
             <SegmentedControl
                 label={t("aw_export_scope_title")}
                 value={draft.scopeKind}
@@ -342,7 +345,7 @@ const FormatStep: React.FC<{
     onFormat: (format: ExportFormatID) => void;
 }> = ({ format, capabilities, onFormat }) => (
     <Stack component="fieldset" sx={{ gap: 0.75, m: 0, p: 0, border: 0 }}>
-        <SectionHeader title={t("aw_export_format_title")} />
+        <SectionHeader title={t("aw_export_format_title")} icon={FileExportIcon} />
         <FormatGrid>
             {exportFormatOptions.map((option) => {
                 const gated =

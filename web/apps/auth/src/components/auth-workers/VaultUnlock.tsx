@@ -1,3 +1,4 @@
+import { Alert01Icon, DatabaseSyncIcon } from "@hugeicons/core-free-icons";
 import {
     migrateVault,
     type MigrationFailure,
@@ -48,7 +49,7 @@ export const VaultPrepareFailed: React.FC<{ onRetry: () => void }> = ({
 }) => (
     <Card>
         <Stack sx={{ gap: 1.5 }}>
-            <SectionHeader title={t("aw_vault_prepare_failed_title")} />
+            <SectionHeader title={t("aw_vault_prepare_failed_title")} icon={Alert01Icon} />
             <VaultRebuildActions onRetry={onRetry} />
         </Stack>
     </Card>
@@ -108,7 +109,7 @@ export const VaultMigration: React.FC<{ onMigrated: () => void }> = ({
                 mx: "auto",
             }}
         >
-            <SectionHeader title={t("aw_vault_migrate_title")} />
+            <SectionHeader title={t("aw_vault_migrate_title")} icon={DatabaseSyncIcon} />
 
             <TextField
                 type="password"
@@ -158,7 +159,7 @@ export const VaultMigration: React.FC<{ onMigrated: () => void }> = ({
 export const VaultUnreadable: React.FC = () => (
     <Card>
         <Stack sx={{ gap: 1.5 }}>
-            <SectionHeader title={t("aw_vault_unreadable_title")} />
+            <SectionHeader title={t("aw_vault_unreadable_title")} icon={Alert01Icon} />
             <VaultRebuildActions />
         </Stack>
     </Card>

@@ -1,4 +1,8 @@
-import { DatabaseSyncIcon } from "@hugeicons/core-free-icons";
+import {
+    DatabaseSyncIcon,
+    Activity01Icon,
+    CloudUploadIcon,
+} from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Box, Stack, Typography } from "@mui/material";
 import { t } from "i18next";
@@ -45,7 +49,7 @@ const CloudSyncPage: React.FC = () => {
 
             <Card>
                 <Stack sx={{ gap: 1.25 }}>
-                    <SectionHeader title={t("aw_cloud_sync_manual_title")} />
+                    <SectionHeader title={t("aw_cloud_sync_manual_title")} icon={CloudUploadIcon} />
                     <Stack
                         direction="row"
                         sx={{ gap: 0.5, alignItems: "center" }}
@@ -102,7 +106,7 @@ const SourceDiagnostics: React.FC<{ workspace: ExportWorkspace }> = ({
 }) => (
     <Card>
         <Stack sx={{ gap: 1.25 }}>
-            <SectionHeader title={t("aw_cloud_sync_diagnostics_title")} />
+            <SectionHeader title={t("aw_cloud_sync_diagnostics_title")} icon={Activity01Icon} />
             {workspace.readings.length == 0 && workspace.reading && (
                 <DisabledNote reason={t("aw_export_loading")} />
             )}

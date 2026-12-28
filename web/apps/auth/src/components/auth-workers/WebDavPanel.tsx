@@ -1,3 +1,4 @@
+import { CloudIcon } from "@hugeicons/core-free-icons";
 import {
     Chip,
     Dialog,
@@ -242,7 +243,7 @@ export const WebDavPanel: React.FC<{
     return (
         <Card>
             <Stack sx={{ gap: 1.5 }}>
-                <SectionHeader title={t("aw_webdav_title")} />
+                <SectionHeader title={t("aw_webdav_title")} icon={CloudIcon} />
                 <Stack
                     direction="row"
                     sx={{ alignItems: "center", gap: 1, flexWrap: "wrap" }}

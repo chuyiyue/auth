@@ -161,13 +161,15 @@ export const TagChip: React.FC<{
     label: string;
     onClick?: () => void;
     selected?: boolean;
-}> = ({ label, onClick, selected }) => {
+    count?: number;
+}> = ({ label, onClick, selected, count }) => {
+    const text = typeof count == "number" ? `${label} ${count}` : label;
     const sx = (theme: Theme) => ({
         display: "inline-flex",
         alignItems: "center",
         px: 0.75,
-        height: 22,
-        borderRadius: "6px",
+        height: 24,
+        borderRadius: "999px",
         fontSize: 11,
         fontWeight: 600,
         lineHeight: "16px",
@@ -199,7 +201,7 @@ export const TagChip: React.FC<{
 
     return onClick ? (
         <AppButton
-            label={label}
+            label={text}
             size="row"
             tone={selected ? "primary" : "secondary"}
             onClick={onClick}
@@ -208,7 +210,7 @@ export const TagChip: React.FC<{
         />
     ) : (
         <Box component="span" sx={sx}>
-            {label}
+            {text}
         </Box>
     );
 };
