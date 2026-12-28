@@ -20,6 +20,7 @@ import {
     ArrowDown01Icon,
     PencilEdit02Icon,
     Refresh01Icon,
+    Database01Icon,
 } from "@hugeicons/core-free-icons";
 import { Box, Stack, Typography } from "@mui/material";
 import log from "ente-base/log";
@@ -163,7 +164,7 @@ const DataSourcesPage: React.FC = () => {
         >
             <MotionKeyframes />
 
-            <SectionHeader title={t("aw_datasource_accounts_title")} />
+            <SectionHeader title={t("aw_datasource_accounts_title")} icon={Database01Icon} />
 
             {/* One card per account. A second bound account used to sit under
                 the first in the same card, divided by a hairline, which read as

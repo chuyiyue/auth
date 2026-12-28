@@ -500,6 +500,14 @@ const VaultPage: React.FC = () => {
                         source={sourceFilter}
                         onSourceChange={setSourceFilter}
                         tags={tags}
+                        tagCounts={Object.fromEntries(
+                            tags.map((tag) => [
+                                tag,
+                                entries.filter((e) => e.tags?.includes(tag))
+                                    .length,
+                            ]),
+                        )}
+                        totalCount={entries.length}
                         selectedTag={selectedTag}
                         onSelectTag={setSelectedTag}
                         layout={cardLayout}
@@ -621,6 +629,8 @@ interface VaultFiltersProps {
     source: string;
     onSourceChange: (id: string) => void;
     tags: string[];
+    tagCounts?: Record<string, number>;
+    totalCount?: number;
     selectedTag: string | undefined;
     onSelectTag: (tag: string | undefined) => void;
     layout: CardLayout;
@@ -653,6 +663,8 @@ const VaultToolbar: React.FC<VaultFiltersProps> = ({
     source,
     onSourceChange,
     tags,
+    tagCounts,
+    totalCount,
     selectedTag,
     onSelectTag,
     layout,
@@ -685,6 +697,7 @@ const VaultToolbar: React.FC<VaultFiltersProps> = ({
             >
                 <TagChip
                     label={t("aw_vault_tag_all")}
+                    count={totalCount}
                     selected={!selectedTag}
                     onClick={() => onSelectTag(undefined)}
                 />
@@ -692,6 +705,7 @@ const VaultToolbar: React.FC<VaultFiltersProps> = ({
                     <TagChip
                         key={tag}
                         label={tag}
+                        count={tagCounts?.[tag]}
                         selected={selectedTag == tag}
                         onClick={() =>
                             onSelectTag(selectedTag == tag ? undefined : tag)

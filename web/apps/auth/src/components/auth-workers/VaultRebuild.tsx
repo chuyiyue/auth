@@ -1,3 +1,4 @@
+import { RefreshIcon } from "@hugeicons/core-free-icons";
 import { rebuildVault } from "@/services/auth-workers/vault/ui-session";
 import { Box, Stack, Typography } from "@mui/material";
 import log from "ente-base/log";
@@ -166,7 +167,7 @@ export const VaultRecoveryCard: React.FC<{ onRetry?: () => void }> = ({
 }) => (
     <Card>
         <Stack sx={{ gap: 1 }}>
-            <SectionHeader title={t("aw_vault_rebuild_title")} />
+            <SectionHeader title={t("aw_vault_rebuild_title")} icon={RefreshIcon} />
             <VaultRebuildActions onRetry={onRetry} />
         </Stack>
     </Card>

@@ -7,6 +7,10 @@ import {
     PencilEdit02Icon,
     PlugIcon,
     Tick02Icon,
+    Clock01Icon,
+    Link01Icon,
+    SecurityCheckIcon,
+    ShieldKeyIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
@@ -207,7 +211,7 @@ const McpPage: React.FC = () => {
             )}
 
             <SectionHeader
-                title={t("aw_mcp_credentials_title")}
+                title={t("aw_mcp_credentials_title")} icon={Key01Icon} count={data?.credentials.length}
                 hint={t("aw_mcp_credentials_hint")}
                 end={
                     !form && (
@@ -292,7 +296,7 @@ const McpPage: React.FC = () => {
             )}
 
             <SectionHeader
-                title={t("aw_mcp_audit_title")}
+                title={t("aw_mcp_audit_title")} icon={Clock01Icon} count={data?.audit.length}
                 hint={t("aw_mcp_audit_hint", {
                     days: data?.limits.auditRetentionDays ?? 90,
                 })}
@@ -344,7 +348,7 @@ const TokenPanel: React.FC<{
         <Card sx={{ borderColor: "accent.main" }}>
             <Stack sx={{ gap: 1.25 }}>
                 <SectionHeader
-                    title={t("aw_mcp_token_title")}
+                    title={t("aw_mcp_token_title")} icon={ShieldKeyIcon}
                     end={
                         <AppButton
                             size="row"
@@ -373,7 +377,7 @@ const TokenPanel: React.FC<{
                     />
                 </Stack>
                 <SectionHeader
-                    title={t("aw_mcp_endpoint_title")}
+                    title={t("aw_mcp_endpoint_title")} icon={Link01Icon}
                     hint={t("aw_mcp_endpoint_hint")}
                 />
                 <Stack direction={{ xs: "column", sm: "row" }} sx={{ gap: 1 }}>
@@ -597,7 +601,7 @@ const CredentialForm: React.FC<{
                 </Stack>
 
                 <Stack sx={{ gap: controlGap }}>
-                    <SectionHeader title={t("aw_mcp_grants_title")} />
+                    <SectionHeader title={t("aw_mcp_grants_title")} icon={SecurityCheckIcon} count={sources.length} />
                     {!sources.length ? (
                         <Typography
                             variant="small"

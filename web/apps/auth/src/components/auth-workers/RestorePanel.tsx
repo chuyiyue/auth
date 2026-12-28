@@ -1,4 +1,7 @@
-import { Upload01Icon } from "@hugeicons/core-free-icons";
+import {
+    Upload01Icon,
+    RefreshIcon,
+} from "@hugeicons/core-free-icons";
 import { Box, Stack, Typography } from "@mui/material";
 import { t } from "i18next";
 import React, { useCallback, useMemo, useRef, useState } from "react";
@@ -161,7 +164,7 @@ export const RestorePanel: React.FC<{
     return (
         <Card>
             <Stack sx={{ gap: 1.5 }}>
-                <SectionHeader title={t("aw_restore_title")} />
+                <SectionHeader title={t("aw_restore_title")} icon={RefreshIcon} />
                 <Stack sx={{ gap: 1 }}>
                     <Typography sx={{ typography: "small", fontWeight: "medium" }}>
                         {t("aw_restore_file_label")}

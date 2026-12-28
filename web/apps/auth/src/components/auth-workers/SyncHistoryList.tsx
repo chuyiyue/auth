@@ -73,7 +73,7 @@ export const SyncHistorySection: React.FC = () => {
                 and the heading sit on one baseline instead of the button
                 hanging under it. */}
             <SectionHeader
-                title={t("aw_sync_history_title")}
+                title={t("aw_sync_history_title")} icon={Clock01Icon} count={phase == "ready" ? entries.length : undefined}
                 end={
                     <Stack sx={{ justifyContent: "center" }}>
                         <AppButton
