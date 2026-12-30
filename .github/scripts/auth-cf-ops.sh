@@ -21,10 +21,16 @@ echo "ACCOUNT_MATCH=yes"
 api() {
     local method="$1" path="$2"
     shift 2
-    curl -sS --max-time 60 -X "$method" \
+    local body
+    body="$(curl -sS --max-time 60 -X "$method" \
         -H "Authorization: Bearer ${TOKEN}" \
         -H "Content-Type: application/json" \
-        "https://api.cloudflare.com/client/v4${path}" "$@"
+        "https://api.cloudflare.com/client/v4${path}" "$@" || true)"
+    if [ -z "$body" ]; then
+        echo '{"success":false,"errors":[{"code":0,"message":"empty_response"}]}'
+        return 0
+    fi
+    printf '%s' "$body"
 }
 
 fail_body() {
@@ -175,91 +181,62 @@ do_enable_preview() {
     jq -r '"PREVIEW enabled=\(.result.enabled)"' <<<"$body"
 }
 
+# Move or create the hostname on a Worker. Never deletes a domain. A hostname
+# that already points at another Worker needs override_existing_origin.
+put_domain() {
+    local service="$1" zone_id="$2"
+    local payload body
+    payload="$(jq -nc --arg h "$HOST" --arg z "$zone_id" --arg s "$service" \
+        '{hostname:$h,service:$s,environment:"production",zone_id:$z,zone_name:"oonn.me",enabled:true,previews_enabled:false,override_existing_origin:true}')"
+    body="$(api PUT "/accounts/${ACCOUNT}/workers/domains" --data "$payload")"
+    if [ "$(jq -r '.success // false' <<<"$body")" != "true" ]; then
+        echo "PUT_FAILED service=${service}"
+        fail_body "$body"
+        return 1
+    fi
+    jq -r '"AFTER hostname=\(.result.hostname) service=\(.result.service) enabled=\(.result.enabled)"' <<<"$body"
+    [ "$(jq -r '.result.service' <<<"$body")" = "$service" ]
+}
+
 do_attach() {
     [ "$CONFIRM" = "move-auth-oonn-me" ] || { echo "CONFIRM_MISMATCH"; exit 1; }
     script_exists "auth" || { echo "AUTH_WORKER_MISSING"; exit 1; }
-    local domains domain_id zone_id service
+    local domains zone_id service
     domains="$(api GET "/accounts/${ACCOUNT}/workers/domains")"
     require_success "$domains"
-    domain_id="$(jq -r --arg h "$HOST" '.result[] | select(.hostname==$h) | .id' <<<"$domains")"
-    zone_id="$(jq -r --arg h "$HOST" '.result[] | select(.hostname==$h) | .zone_id' <<<"$domains")"
     service="$(jq -r --arg h "$HOST" '.result[] | select(.hostname==$h) | .service' <<<"$domains")"
-    echo "BEFORE hostname=${HOST} service=${service:-missing} id=${domain_id:-missing}"
+    zone_id="$(jq -r --arg h "$HOST" '
+        ([.result[] | select(.hostname==$h) | .zone_id] +
+         [.result[] | select(.zone_name=="oonn.me") | .zone_id])
+        | map(select(. != null and . != "")) | .[0] // empty
+    ' <<<"$domains")"
+    echo "BEFORE hostname=${HOST} service=${service:-missing} zone_present=$([ -n "$zone_id" ] && echo yes || echo no)"
     if [ "$service" = "auth" ]; then
         echo "ALREADY_ON_AUTH=yes"
         echo "OUTAGE_MS=0"
         return
     fi
-    if [ -z "$zone_id" ] || [ "$zone_id" = "null" ]; then
+    if [ -z "$zone_id" ]; then
         echo "ZONE_MISSING"
         exit 1
     fi
-    local probe
-    probe="$(mktemp)"
-    (
-        local deadline=$((SECONDS + 75))
-        while [ "$SECONDS" -lt "$deadline" ]; do
-            local code
-            code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 8 "https://${HOST}/api/v1/health" || echo ERR)"
-            echo "$(date +%s%3N) ${code}" >>"$probe"
-            sleep 0.3
-        done
-    ) &
-    local probe_pid=$!
-    sleep 1
-    local start_ms payload body
+    local start_ms
     start_ms="$(date +%s%3N)"
-    payload="$(jq -nc --arg h "$HOST" --arg z "$zone_id" '{hostname:$h,service:"auth",environment:"production",zone_id:$z}')"
-    body="$(api PUT "/accounts/${ACCOUNT}/workers/domains" --data "$payload")"
-    if [ "$(jq -r '.success' <<<"$body")" != "true" ]; then
-        echo "PUT_FAILED"
-        fail_body "$body"
-        if [ -n "$domain_id" ] && [ "$domain_id" != "null" ]; then
-            echo "DETACH_THEN_ATTACH=yes"
-            local detached
-            detached="$(api DELETE "/accounts/${ACCOUNT}/workers/domains/${domain_id}")"
-            require_success "$detached"
-            body="$(api PUT "/accounts/${ACCOUNT}/workers/domains" --data "$payload")"
-            require_success "$body"
-        else
-            kill "$probe_pid" 2>/dev/null || true
-            exit 1
+    put_domain "auth" "$zone_id" || exit 1
+    local code="" i
+    for i in $(seq 1 40); do
+        code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 8 "https://${HOST}/api/v1/health" || echo ERR)"
+        echo "PROBE ${code}"
+        if [ "$code" = "200" ]; then
+            break
         fi
-    fi
-    jq -r '"AFTER hostname=\(.result.hostname) service=\(.result.service) environment=\(.result.environment)"' <<<"$body"
-    local after
-    after="$(jq -r '.result.service' <<<"$body")"
-    if [ "$after" != "auth" ]; then
-        echo "ATTACH_SERVICE_MISMATCH"
-        kill "$probe_pid" 2>/dev/null || true
-        exit 1
-    fi
-    # Wait until the probe loop finishes so the outage window is measured.
-    wait "$probe_pid" || true
-    python3 - "$probe" "$start_ms" <<'PY'
-import sys
-path, start = sys.argv[1], int(sys.argv[2])
-rows = []
-for line in open(path):
-    parts = line.split()
-    if len(parts) != 2:
-        continue
-    ts, code = int(parts[0]), parts[1]
-    rows.append((ts, code))
-down = [ts for ts, code in rows if ts >= start and code != "200"]
-up = [ts for ts, code in rows if ts >= start and code == "200"]
-if not down:
-    print("OUTAGE_MS=0")
-elif not up or max(up) < min(down):
-    print("OUTAGE_OPEN=yes")
-    print(f"OUTAGE_MS={max(ts for ts,_ in rows) - min(down)}")
-else:
-    first_down = min(down)
-    recovered = min(ts for ts in up if ts >= first_down)
-    print(f"OUTAGE_MS={recovered - first_down}")
-print(f"PROBE_SAMPLES={len(rows)}")
-PY
-    rm -f "$probe"
+        sleep 1
+    done
+    local end_ms
+    end_ms="$(date +%s%3N)"
+    echo "OUTAGE_MS=$((end_ms - start_ms))"
+    echo "HEALTH_AFTER=${code}"
+    [ "$code" = "200" ]
 }
 
 do_restore_old() {
@@ -268,17 +245,17 @@ do_restore_old() {
     local domains zone_id
     domains="$(api GET "/accounts/${ACCOUNT}/workers/domains")"
     require_success "$domains"
-    zone_id="$(jq -r --arg h "$HOST" '.result[] | select(.hostname==$h) | .zone_id' <<<"$domains")"
+    zone_id="$(jq -r --arg h "$HOST" '
+        ([.result[] | select(.hostname==$h) | .zone_id] +
+         [.result[] | select(.zone_name=="oonn.me") | .zone_id])
+        | map(select(. != null and . != "")) | .[0] // empty
+    ' <<<"$domains")"
     echo "BEFORE service=$(jq -r --arg h "$HOST" '.result[] | select(.hostname==$h) | .service' <<<"$domains")"
-    local payload body
-    payload="$(jq -nc --arg h "$HOST" --arg z "$zone_id" '{hostname:$h,service:"auth-workers",environment:"production",zone_id:$z}')"
-    body="$(api PUT "/accounts/${ACCOUNT}/workers/domains" --data "$payload")"
-    require_success "$body"
-    jq -r '"AFTER hostname=\(.result.hostname) service=\(.result.service)"' <<<"$body"
-    if [ "$(jq -r '.result.service' <<<"$body")" != "auth-workers" ]; then
-        echo "RESTORE_FAILED"
+    if [ -z "$zone_id" ]; then
+        echo "ZONE_MISSING"
         exit 1
     fi
+    put_domain "auth-workers" "$zone_id" || { echo "RESTORE_FAILED"; exit 1; }
 }
 
 do_delete_old() {
