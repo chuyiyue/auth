@@ -262,6 +262,25 @@ PY
     rm -f "$probe"
 }
 
+do_restore_old() {
+    [ "$CONFIRM" = "restore-auth-workers" ] || { echo "CONFIRM_MISMATCH"; exit 1; }
+    script_exists "auth-workers" || { echo "OLD_WORKER_MISSING"; exit 1; }
+    local domains zone_id
+    domains="$(api GET "/accounts/${ACCOUNT}/workers/domains")"
+    require_success "$domains"
+    zone_id="$(jq -r --arg h "$HOST" '.result[] | select(.hostname==$h) | .zone_id' <<<"$domains")"
+    echo "BEFORE service=$(jq -r --arg h "$HOST" '.result[] | select(.hostname==$h) | .service' <<<"$domains")"
+    local payload body
+    payload="$(jq -nc --arg h "$HOST" --arg z "$zone_id" '{hostname:$h,service:"auth-workers",environment:"production",zone_id:$z}')"
+    body="$(api PUT "/accounts/${ACCOUNT}/workers/domains" --data "$payload")"
+    require_success "$body"
+    jq -r '"AFTER hostname=\(.result.hostname) service=\(.result.service)"' <<<"$body"
+    if [ "$(jq -r '.result.service' <<<"$body")" != "auth-workers" ]; then
+        echo "RESTORE_FAILED"
+        exit 1
+    fi
+}
+
 do_delete_old() {
     [ "$CONFIRM" = "delete-auth-workers-only" ] || { echo "CONFIRM_MISMATCH"; exit 1; }
     local domains service health
@@ -310,6 +329,7 @@ case "$ACTION" in
     enable-preview) do_enable_preview ;;
     attach) do_attach ;;
     delete-old) do_delete_old ;;
+    restore-old) do_restore_old ;;
     *) echo "UNKNOWN_ACTION"; exit 1 ;;
 esac
 echo "CF_OPS_OK action=${ACTION}"

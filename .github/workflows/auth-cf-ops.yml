@@ -59,6 +59,10 @@ jobs:
                           echo "action=delete-old" >> "$GITHUB_OUTPUT"
                           echo "confirm=delete-auth-workers-only" >> "$GITHUB_OUTPUT"
                           ;;
+                      cfops-restore-*)
+                          echo "action=restore-old" >> "$GITHUB_OUTPUT"
+                          echo "confirm=restore-auth-workers" >> "$GITHUB_OUTPUT"
+                          ;;
                       *)
                           echo "Refusing unrecognized cfops tag"
                           exit 1
