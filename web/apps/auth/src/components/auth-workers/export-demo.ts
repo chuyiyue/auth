@@ -169,7 +169,7 @@ export const demoReadings = (): ExportSourceReading[] => [
 const demoConfig = {
     success: true,
     data: {
-        appName: "Auth Workers",
+        appName: "auth",
         version: "0.2.0",
         allowRegistration: false,
         capabilities: {

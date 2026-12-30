@@ -13,16 +13,17 @@ Each has an SVG and PNGs at 32, 180, 192, and 512 px.
 The directory also holds the supplied `favicon.ico` and `preview.png`.
 The site serves a copy of the ICO at `/favicon.ico`.
 
-The product was previously called Auth Workers. OnMe is an independent client based on Ente Auth.
+The brand is `onme`. The product is `auth`, the same split as Ente and Ente Auth.
+The product was previously called Auth Workers, and for a while the product name
+was also written as OnMe. It is an independent client based on Ente Auth.
 
 ## Wordmark
 
-Use the lowercase `onme` wordmark in the upstream wordmark slots in Web Auth.
-The login and binding panels use the responsive shell dimensions and inherit
-the panel foreground color. The empty state uses the wordmark inline in the
-translated heading. The share page and shared account navbars use the 18 px
-wordmark with their inherited foreground color.
+Use the drawn `auth` word in product slots: the toolbar, the sign-in panel,
+the share page, the browser title suffix, and the PWA short name. The PWA
+name is `onme auth`. The O symbol stays the brand mark in the toolbar, on the
+sign-in form, and in browser and install icons.
 
-Use the O symbol for the 30 px Auth topbar icon, browser and install icons,
-and extension icons. The Auth duck illustration uses a purple O on the box.
-Use `OnMe` in product names, headings, and browser and install metadata.
+The lowercase `onme` wordmark remains the brand word. Do not use it as the
+product name in headings, titles, or install metadata. Icon ids such as
+`onme-default` are stored settings and stay as they are.

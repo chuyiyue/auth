@@ -16,7 +16,7 @@ export interface ErrorBody {
     };
 }
 
-export const SERVICE_NAME = "auth-workers";
+export const SERVICE_NAME = "auth";
 export const API_VERSION = "0.1.0";
 
 /**

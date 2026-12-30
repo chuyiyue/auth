@@ -1,6 +1,6 @@
 # Auth Workers v0.1 UI（线 B）说明
 
-> 历史说明：Auth Workers 已更名为 OnMe。
+> 历史说明：Auth Workers 曾改称 OnMe。2026-12-31 起品牌是 onme，产品名是 auth。
 
 本文件记录 `feat/v0.1-ui` 的界面改动、禁用项与阶段、i18n 覆盖和给集成线的接线点。上游设计语言保持不变：沿用 `ente-accounts` 的 `AuthPageShell`/`Button`/`TextField`/`Form`/`ScreenHeader`，沿用 `AuthLayout`、`CodeCard` 的卡片表面、Outfit 字体、圆角、倒计时与复制交互，未引入任何新 UI 框架。
 

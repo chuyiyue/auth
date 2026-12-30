@@ -1,14 +1,15 @@
 /**
- * Wrangler configuration for the OnMe API scaffold.
+ * Wrangler configuration for the auth Worker.
+ *
+ * The brand is onme. The product and this Worker are both named auth.
  *
  * No `routes` entry on purpose: the worker is deployed without claiming a
  * hostname, so `wrangler deploy` never detaches an existing custom domain from
- * another worker. bind `auth.oonn.me` later from the dashboard or a separate
- * change once the deployment is verified.
+ * another worker. Move `auth.oonn.me` only after the new Worker is verified.
  */
 {
     "$schema": "../node_modules/wrangler/config-schema.json",
-    "name": "auth-workers",
+    "name": "auth",
     "main": "apps/worker/src/index.ts",
     "compatibility_date": "2026-12-21",
     "compatibility_flags": ["nodejs_compat"],
@@ -27,7 +28,7 @@
     ],
     // Worker secrets ADMIN_PASSWORD_HASH and SESSION_SECRET are injected at deployment.
     "vars": {
-        "APP_NAME": "onme",
+        "APP_NAME": "auth",
         "ALLOW_REGISTRATION": "false",
         "ADMIN_USERNAME": "alone",
     },

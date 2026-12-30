@@ -1,6 +1,6 @@
 {
-    "name": "onme",
-    "short_name": "onme",
+    "name": "onme auth",
+    "short_name": "auth",
     "start_url": "/vault",
     "display": "standalone",
     "icons": [

@@ -343,7 +343,7 @@ describe("POST /mcp protocol", () => {
             result: {
                 protocolVersion: "2025-03-26",
                 capabilities: { tools: { listChanged: false } },
-                serverInfo: { name: "onme" },
+                serverInfo: { name: "auth" },
             },
         });
     });

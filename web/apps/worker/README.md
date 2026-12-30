@@ -1,6 +1,6 @@
-# Auth Workers API (`web/apps/worker`)
+# auth API (`web/apps/worker`)
 
-v0.1 scaffold for the Auth Workers API: a Hono app on Cloudflare Workers that
+The brand is onme. This package is the auth API: a Hono app on Cloudflare Workers that
 serves the `/api/v1` surface and delegates everything else to the static frontend
 through the `ASSETS` binding.
 
@@ -28,7 +28,7 @@ Both endpoints are implemented. Every `/api/*` response carries
 
 | Method | Path | Behavior |
 | --- | --- | --- |
-| GET | `/api/v1/health` | `{ success: true, data: { status: "ok", service: "auth-workers", version } }` |
+| GET | `/api/v1/health` | `{ success: true, data: { status: "ok", service: "auth", version } }` |
 | GET | `/api/v1/config` | `appName`, `allowRegistration`, `version`, and the `capabilities` flags |
 | any | unknown `/api/*` | `404` `{ success: false, error: { code: "NOT_FOUND", message } }` |
 | wrong | known `/api/v1/*` path | `405` `{ success: false, error: { code: "METHOD_NOT_ALLOWED", message } }` with `Allow` |
@@ -67,7 +67,7 @@ The worker performs no application logging. Request bodies, cookies and
 
 ## Configuration
 
-`web/wrangler.jsonc` sets `name` `auth-workers`, `compatibility_date`
+`web/wrangler.jsonc` sets `name` `auth`, `compatibility_date`
 `2026-12-21`, vars `APP_NAME` / `ALLOW_REGISTRATION` (`"false"`), and
 `observability.enabled: false`.
 
