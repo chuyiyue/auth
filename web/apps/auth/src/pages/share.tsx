@@ -1,4 +1,4 @@
-import { BrandWordmark } from "@/components/auth-workers/BrandWordmark";
+import { BrandWordmark, WordmarkVariant } from "@/components/auth-workers/BrandWordmark";
 import { prettyFormatCode } from "@/utils/format";
 import { Box, Button, Stack, Typography, useTheme } from "@mui/material";
 import { decryptMetadataJSONBytes } from "ente-auth-wasm";
@@ -120,7 +120,7 @@ const Page: React.FC = () => {
                 padding: "20px",
             }}
         >
-            <BrandWordmark />
+            <BrandWordmark variant={WordmarkVariant.Auth} />
 
             <Box sx={{ width: "min(100%, 300px)" }}>
                 {error && (

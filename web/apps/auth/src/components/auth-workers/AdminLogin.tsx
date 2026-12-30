@@ -11,7 +11,7 @@ import React, { useCallback, useState } from "react";
 import { AuthShell } from "../AuthShell";
 import { APIError, loginAdmin } from "./api";
 import { BrandLogo } from "./BrandLogo";
-import { appBrandName, appVersion, sourceRepoURL } from "./brand";
+import { appBrandName, appProductName, appVersion, sourceRepoURL } from "./brand";
 import { AppButton, Notice } from "./ui";
 
 type Failure = "invalid" | "throttled" | "network" | "unknown";
@@ -76,11 +76,11 @@ export const AdminLoginScreen: React.FC = () => {
     }, [canSubmit, username, password, router]);
 
     return (
-        // The sign-in panel opens with the `auth` wordmark, the same word the
-        // toolbar carries; the form below still names the product `onme`.
+        // The sign-in panel opens with the product wordmark `auth`, the same
+        // word the toolbar carries. The O beside the form is the onme brand.
         <AuthShell brand="auth">
             <CustomHead
-                title={`${t("aw_login_title")} | ${appBrandName}`}
+                title={`${t("aw_login_title")} | ${appProductName}`}
                 description={t("aw_app_description")}
             />
             <Form
@@ -106,7 +106,7 @@ export const AdminLoginScreen: React.FC = () => {
                         component="span"
                         sx={{ fontSize: 15, fontWeight: 700 }}
                     >
-                        {appBrandName}
+                        {appProductName}
                     </Typography>
                 </Stack>
                 {failure && <Notice>{failureMessage(failure)}</Notice>}
@@ -153,7 +153,7 @@ const LoginFooter: React.FC = () => (
         sx={{ mt: "auto", pt: 3, gap: 0.5, textAlign: "center" }}
     >
         <Typography sx={{ fontSize: 12, fontWeight: 500, color: "text.faint" }}>
-            {`${appBrandName} ${appVersion}`}
+            {`${appProductName} ${appVersion}`}
         </Typography>
         <Box
             component="a"

@@ -1,0 +1,37 @@
+name: auth cf ops
+
+on:
+    workflow_dispatch:
+        inputs:
+            action:
+                description: inventory, enable-preview, attach, or delete-old
+                required: true
+                type: choice
+                options:
+                    - inventory
+                    - enable-preview
+                    - attach
+                    - delete-old
+            confirm:
+                description: enable-auth-preview, move-auth-oonn-me, or delete-auth-workers-only
+                required: false
+                type: string
+
+permissions:
+    contents: read
+
+jobs:
+    ops:
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - name: Cloudflare account operation
+              env:
+                  ACTION: ${{ inputs.action }}
+                  CONFIRM: ${{ inputs.confirm }}
+                  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+                  CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+              run: bash .github/scripts/auth-cf-ops.sh

@@ -16,7 +16,7 @@ const secret = "local-worker-test-secret";
 const salt = new Uint8Array(16);
 const hash = await derivePassword("local password", salt);
 const makeEnv = (overrides: Partial<Record<string, unknown>> = {}) => ({
-    APP_NAME: "OnMe",
+    APP_NAME: "auth",
     ALLOW_REGISTRATION: "false",
     ADMIN_PASSWORD_HASH: `pbkdf2-sha256$${PASSWORD_ITERATIONS}$${base64(salt)}$${base64(new Uint8Array(hash))}`,
     SESSION_SECRET: secret,
@@ -67,7 +67,7 @@ describe("GET /api/v1/health", () => {
 
         expect(body.success).toBe(true);
         expect(body.data.status).toBe("ok");
-        expect(body.data.service).toBe("auth-workers");
+        expect(body.data.service).toBe("auth");
         expect(typeof body.data.version).toBe("string");
         expect(body.data.version.length).toBeGreaterThan(0);
         expect(Object.keys(body.data).sort()).toEqual([
@@ -103,7 +103,7 @@ describe("GET /api/v1/config", () => {
         };
 
         expect(body.success).toBe(true);
-        expect(body.data.appName).toBe("OnMe");
+        expect(body.data.appName).toBe("auth");
         expect(body.data.allowRegistration).toBe(false);
     });
 
@@ -159,7 +159,7 @@ describe("GET /api/v1/config", () => {
             env: makeEnv({ APP_NAME: "  " }),
         });
         const body = (await response.json()) as { data: ConfigData };
-        expect(body.data.appName).toBe("onme");
+        expect(body.data.appName).toBe("auth");
     });
 
     it("sets Cache-Control: no-store", async () => {

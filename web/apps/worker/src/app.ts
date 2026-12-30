@@ -78,7 +78,7 @@ const isRegistrationAllowed = (env: WorkerEnv): boolean =>
     (env.ALLOW_REGISTRATION ?? "").trim().toLowerCase() === "true";
 
 const appName = (env: WorkerEnv): string =>
-    (env.APP_NAME ?? "").trim() || "onme";
+    (env.APP_NAME ?? "").trim() || "auth";
 
 const isApiRequest = (request: Request): boolean => {
     const pathname = new URL(request.url).pathname;

@@ -7,10 +7,9 @@ import { BrandWordmark, WordmarkVariant } from "./auth-workers/BrandWordmark";
 
 interface AuthShellProps extends React.PropsWithChildren {
     /**
-     * Which word the brand panel draws at the top left. `onme` is the product
-     * word and stays the default; `auth` is the sign-in screen's word, matching
-     * the toolbar; `ente` drops our wordmark so the Ente flows keep upstream's
-     * own mark.
+     * Which word the brand panel draws at the top left. `auth` is the product
+     * word and the default, matching the toolbar. `onme` is the brand word.
+     * `ente` drops our wordmark so the Ente flows keep upstream's own mark.
      */
     brand?: "onme" | "auth" | "ente";
     contentWidth?: 400 | 420;
@@ -37,7 +36,7 @@ const authenticatorAuthTheme: AuthPresentationConfig = {
 
 export function AuthShell({
     children,
-    brand = "onme",
+    brand = "auth",
     contentWidth,
     viewportHeight,
     contentLayout,

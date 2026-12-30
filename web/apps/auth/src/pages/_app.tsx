@@ -1,5 +1,5 @@
 import { authPageConfig } from "@/auth-page-config";
-import { appBrandName } from "@/components/auth-workers/brand";
+import { appProductName } from "@/components/auth-workers/brand";
 import { authWorkersResources } from "@/i18n";
 import {
     getUiSettings,
@@ -207,7 +207,7 @@ const App: React.FC<AppProps> = ({ Component, pageProps }) => {
                 favicon={
                     isEnteAccountPage ? "/images/ente-favicon.png" : undefined
                 }
-                description={ready ? t("aw_app_description") : appBrandName}
+                description={ready ? t("aw_app_description") : appProductName}
             />
             <Head>
                 {!isEnteAccountPage && (

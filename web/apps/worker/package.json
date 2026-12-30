@@ -1,9 +1,9 @@
 {
-    "name": "auth-workers-api",
+    "name": "auth-api",
     "version": "0.1.0",
     "private": true,
     "type": "module",
-    "description": "Auth Workers API scaffold (Hono on Cloudflare Workers)",
+    "description": "auth API (Hono on Cloudflare Workers)",
     "scripts": {
         "dev": "wrangler dev",
         "typecheck": "tsc --noEmit",

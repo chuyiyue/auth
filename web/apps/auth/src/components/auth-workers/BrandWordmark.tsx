@@ -3,11 +3,11 @@ import type React from "react";
 /**
  * Where the wordmark is drawn.
  *
- * `ShopLogo` is the product mark: the drawn `onme` word. `Auth` is the drawn
- * `auth` word, which Roye asked for on the toolbar (2026-12-22 17:22) and again
- * at the top left of the sign-in screen (2026-12-22 21:51), while the product
- * name stays `onme` in the browser title, the manifest, the settings and about
- * screens, the welcome copy, the share page and the sign-in form itself.
+ * `ShopLogo` is the brand word `onme`. `Auth` is the product word `auth`.
+ * Roye asked for `auth` on the toolbar (2026-12-22 17:22) and at the top left
+ * of the sign-in screen (2026-12-22 21:51). On 2026-12-31 the product name
+ * became `auth` everywhere a product name is written; `onme` stays the brand,
+ * the same split as Ente and Ente Auth.
  */
 export const WordmarkVariant = {
     ShopLogo: "shopLogo",
@@ -35,7 +35,7 @@ export const BrandWordmark = ({
 }: BrandWordmarkProps = {}): React.JSX.Element =>
     variant === WordmarkVariant.Auth ? <AuthWordmark /> : <OnmeWordmark />;
 
-/** The product wordmark: `onme`. */
+/** The brand wordmark: `onme`. */
 const OnmeWordmark = (): React.JSX.Element => (
     <svg
         role="img"

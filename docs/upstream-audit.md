@@ -1,6 +1,6 @@
 # Ente Auth 上游审查
 
-> 历史说明：Auth Workers 已更名为 OnMe。
+> 历史说明：Auth Workers 曾改称 OnMe。2026-12-31 起品牌是 onme，产品名是 auth。
 
 审查日期为 2026 年 12 月 21 日，时间均为新加坡时间。以下源码路径均相对于 `/data/workspace/auth-workers/upstream`。`git rev-parse HEAD` 返回 `d4ebed04f433f44f32a8825531ff7078f348a455`，分支为 `main`。[固定版本](https://github.com/ente-io/ente/tree/d4ebed04f433f44f32a8825531ff7078f348a455)
 

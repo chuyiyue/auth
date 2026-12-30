@@ -1,6 +1,6 @@
-# Auth Workers --- 完整开发规范
+# auth --- 开发规范
 
-> 状态：待实现 / 技术设计规范。项目名称暂定 Auth Workers。本文不代表已完成源码审计或部署验证。
+> 品牌是 onme，产品名是 auth（类比 Ente / Ente Auth）。下文里的 Auth Workers 是更名前的叫法。本文早期段落是技术设计，不代表每一节都已对照现行实现复核。
 
 ## 1. 项目定位
 
@@ -292,7 +292,7 @@ DEVELOPMENT.md
 
 ``` jsonc
 {
-  "name": "auth-workers",
+  "name": "auth",
   "main": "apps/worker/src/index.ts",
   "compatibility_date": "2026-12-21",
   "assets": {
@@ -301,7 +301,7 @@ DEVELOPMENT.md
     "run_worker_first": ["/api/*"]
   },
   "kv_namespaces": [{ "binding": "AUTH_KV", "id": "REPLACE_WITH_KV_ID" }],
-  "vars": { "APP_NAME": "Auth Workers", "ALLOW_REGISTRATION": "false" },
+  "vars": { "APP_NAME": "auth", "ALLOW_REGISTRATION": "false" },
   "observability": { "enabled": false }
 }
 ```

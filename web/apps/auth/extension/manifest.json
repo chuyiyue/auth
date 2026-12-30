@@ -1,8 +1,8 @@
 {
     "manifest_version": 3,
-    "name": "OnMe",
+    "name": "auth",
     "version": "0.1.0",
-    "description": "View and copy your codes in OnMe.",
+    "description": "View and copy your codes in auth.",
     "minimum_chrome_version": "127",
     "incognito": "spanning",
     "permissions": ["storage"],
