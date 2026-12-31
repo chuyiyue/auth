@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         auth 验证码填充
-// @namespace    https://auth.oonn.me/
-// @version      0.1.0
+// @namespace    urn:chuyiyue:auth-userscript
+// @version      0.2.0
 // @description  通过 auth MCP 查找、复制和填充验证码
 // @match        https://*/*
 // @run-at       document-idle
@@ -11,18 +11,19 @@
 // @grant        GM_setValue
 // @grant        GM_setClipboard
 // @grant        GM_registerMenuCommand
-// @grant        GM_openInTab
-// @connect      auth.oonn.me
+// @grant        GM_deleteValue
+// @grant        GM_addValueChangeListener
+// @sandbox      DOM
+// @inject-into  content
+// @connect      *
+// @downloadURL  https://raw.githubusercontent.com/chuyiyue/auth/feat/auth-workers-v0.1/extension/userscript/auth.user.js
+// @updateURL    https://raw.githubusercontent.com/chuyiyue/auth/feat/auth-workers-v0.1/extension/userscript/auth.user.js
 // ==/UserScript==
 
 (() => {
     "use strict";
     if (window.top !== window.self || location.protocol !== "https:") return;
 
-    const SETTINGS_ORIGIN = "https://auth.oonn.me";
-    const SETTINGS_FLAG = "auth-userscript-setup";
-    const DEFAULT_URL = `${SETTINGS_ORIGIN}/mcp`;
-    const ALLOWED_ORIGINS = ["https://auth.oonn.me"];
     const CONFIG = "auth.config";
     const BINDINGS = "auth.bindings";
     const hostname = location.hostname.toLowerCase().replace(/\.$/, "");
@@ -40,16 +41,24 @@
     function endpoint(value) {
         try {
             const url = new URL(value);
-            if (ALLOWED_ORIGINS.includes(url.origin) && !url.username && !url.password &&
-                !url.search && !url.hash) return url.href;
+            const local = ["localhost", "127.0.0.1"].includes(url.hostname);
+            if ((url.protocol === "https:" || (local && url.protocol === "http:")) &&
+                !url.username && !url.password && !/[?#]/.test(url.href)) return url.href;
         } catch {
-            // The settings form displays the same error for malformed URLs.
+            // The settings form uses a single error for invalid addresses.
         }
-        throw new Error("请输入已授权的 HTTPS MCP 地址");
+        throw new Error("需要 HTTPS 地址或本地 HTTP 地址，且无凭据、查询参数或片段");
     }
 
     function config() {
-        return GM_getValue(CONFIG, null);
+        const stored = GM_getValue(CONFIG, null);
+        if (typeof stored?.url !== "string" || typeof stored.token !== "string" ||
+            !stored.token || /\s/.test(stored.token)) return null;
+        try {
+            return { url: endpoint(stored.url), token: stored.token };
+        } catch {
+            return null;
+        }
     }
 
     function sameConfig(left, right) {
@@ -174,12 +183,19 @@
         if (!settings) return;
         const stored = bindings();
         const bound = Object.hasOwn(stored, hostname) ? stored[hostname] : null;
-        if (bound?.url === settings.url) return bound;
+        if (bound?.url) {
+            try {
+                if (endpoint(bound.url) === settings.url) return bound;
+            } catch {
+                // An invalid old binding can be replaced from the panel.
+            }
+        }
         const result = await list(settings, "list_entries", { limit: 100 });
         let entries = result.entries;
         if (result.truncated) {
             // The API caps each search at 100. Without the full set, avoid
             // treating a single result from the first page as an unambiguous match.
+            if (!sameConfig(settings, config())) return;
             const searches = [...new Set([bareHost, brandLabel].filter(Boolean))];
             const pages = await Promise.all(searches.map((query) =>
                 list(settings, "list_entries", { limit: 100, query })));
@@ -332,6 +348,7 @@
     let suggestedConfig;
     let usingQuick = false;
     let scanTimer;
+    let closeSettings;
 
     function mount() {
         if (host?.isConnected) return;
@@ -353,6 +370,7 @@
         dialog.addEventListener("close", () => {
             if (!dialog.open) {
                 view++;
+                closeSettings?.();
                 clearInterval(countdownTimer);
                 dialog.replaceChildren();
                 scheduleScan();
@@ -387,6 +405,7 @@
 
     function shell() {
         mount();
+        closeSettings?.();
         const revision = ++view;
         clearInterval(countdownTimer);
         const header = node("header");
@@ -419,62 +438,208 @@
         return label;
     }
 
+    // Runs inside an opaque-origin frame so the host page cannot receive credential
+    // keystrokes or read the form. Only the authenticated MessagePort carries values.
+    function settingsForm(offer, proof) {
+        const address = document.getElementById("address");
+        const token = document.getElementById("token");
+        const status = document.getElementById("status");
+        const reveal = document.getElementById("reveal");
+        const test = document.getElementById("test");
+        const back = document.getElementById("back");
+        const clear = document.getElementById("clear");
+        let port;
+
+        window.addEventListener("message", (event) => {
+            if (port || event.source !== parent || event.data !== offer || !event.ports[0]) return;
+            port = event.ports[0];
+            port.onmessage = ({ data }) => {
+                if (data.type === "init") {
+                    address.value = data.url;
+                    token.placeholder = data.url ? "留空保留令牌" : "MCP 令牌";
+                    clear.hidden = back.hidden = !data.url;
+                    status.textContent = data.url ? "" : "请先配置 MCP";
+                    address.focus();
+                } else {
+                    test.disabled = false;
+                    status.textContent = data.text;
+                    status.classList.toggle("error", data.error);
+                }
+            };
+            port.postMessage(proof);
+            new ResizeObserver(() => {
+                port.postMessage({ action: "resize", height: document.body.getBoundingClientRect().height });
+            }).observe(document.body);
+        });
+
+        document.addEventListener("click", (event) => {
+            const action = event.target.id;
+            if (!event.isTrusted || !port || !event.target.matches("button")) return;
+            if (action === "reveal") {
+                token.type = token.type === "password" ? "text" : "password";
+                reveal.textContent = token.type === "password" ? "显示" : "隐藏";
+                reveal.setAttribute("aria-pressed", String(token.type === "text"));
+                return;
+            }
+            if (action === "test") {
+                test.disabled = true;
+                status.textContent = "连接中…";
+                status.classList.remove("error");
+            }
+            const values = action === "test" || action === "save" ?
+                { url: address.value.trim(), token: token.value.trim() } : {};
+            port.postMessage({ action, ...values });
+        });
+        document.addEventListener("keydown", (event) => {
+            if (event.isTrusted && event.key === "Escape") port?.postMessage({ action: "close" });
+        });
+    }
+
+    function resetLookup() {
+        metadata.clear();
+        cachedConfig = failedLookup = suggestedConfig = suggested = undefined;
+        target = [];
+        scanRevision++;
+        if (quick) quick.hidden = true;
+        scheduleScan();
+    }
+
     function openSettings() {
-        // Keep credential entry on the auth origin. A page can observe
-        // keyboard events even when an input lives inside a closed shadow root.
-        if (location.origin !== SETTINGS_ORIGIN) {
-            GM_openInTab(`${SETTINGS_ORIGIN}/mcp-settings?${SETTINGS_FLAG}=1`, { active: true });
-            return;
-        }
         const previous = config();
         const { body, current } = shell();
-        const address = node("input");
-        address.type = "url";
-        address.value = previous?.url || DEFAULT_URL;
-        const token = node("input");
-        token.type = "password";
-        token.autocomplete = "off";
-        token.placeholder = previous ? "留空保留已保存令牌" : "粘贴 MCP 令牌";
-        const status = statusLine();
-        function read() {
-            const url = endpoint(address.value.trim());
-            const value = token.value.trim() || (url === previous?.url ? previous.token : "");
-            if (!value || /\s/.test(value)) throw new Error("请输入有效的 MCP 令牌");
-            return { url, token: value };
+        const frame = node("iframe");
+        frame.title = "MCP 设置";
+        frame.setAttribute("sandbox", "allow-scripts");
+        frame.referrerPolicy = "no-referrer";
+        frame.style.cssText = "width:100%;height:0;border:0;display:block";
+        const fallback = statusLine();
+        fallback.set("载入设置…");
+        const offer = crypto.randomUUID();
+        const proof = crypto.randomUUID();
+        const channel = new MessageChannel();
+        let ready = false;
+        let connectionTest = 0;
+        const timer = setTimeout(() => {
+            fallback.set("此页面限制设置界面，请在其他 HTTPS 页面打开设置", true);
+        }, 3000);
+        closeSettings = () => {
+            clearTimeout(timer);
+            channel.port1.close();
+            closeSettings = undefined;
+        };
+
+        function respond(text, error = false) {
+            if (current()) channel.port1.postMessage({ text, error });
         }
 
-        const test = button("连接测试", async (control) => {
-            control.disabled = true;
-            status.set("连接中…");
-            try {
-                const result = await rpc(read(), "tools/list");
-                const required = ["list_sources", "list_tags", "list_entries", "get_code"];
-                if (!Array.isArray(result.tools) || !required.every((name) =>
-                    result.tools.some((entry) => entry.name === name))) throw new Error("此地址缺少 auth MCP 工具");
-                if (current()) status.set("连接成功，令牌已获授权");
-            } catch (error) {
-                if (current()) status.set(error.message, true);
-            } finally {
-                control.disabled = false;
+        function read(data) {
+            const url = endpoint(data.url);
+            const saved = config();
+            const token = data.token || (url === saved?.url ? saved.token : "");
+            if (!token || /\s/.test(token)) throw new Error("需要有效的 MCP 令牌");
+            return { url, token };
+        }
+
+        channel.port1.onmessage = async ({ data }) => {
+            if (!current()) return;
+            if (!ready) {
+                if (data !== proof) return;
+                ready = true;
+                clearTimeout(timer);
+                fallback.label.remove();
+                channel.port1.postMessage({ type: "init", url: previous?.url || "" });
+                return;
             }
-        });
-        const save = button("保存", () => {
-            try {
-                GM_setValue(CONFIG, read());
-                token.value = "";
-                metadata.clear();
-                openPanel();
-            } catch (error) {
-                status.set(error.message, true);
+            switch (data.action) {
+                case "resize":
+                    frame.style.height = Math.min(600, Math.ceil(data.height)) + "px";
+                    break;
+                case "close":
+                    dialog.close();
+                    break;
+                case "back":
+                    openPanel();
+                    break;
+                case "clear":
+                    if (!window.confirm("清除 MCP 地址和令牌？")) break;
+                    GM_deleteValue(CONFIG);
+                    resetLookup();
+                    openSettings();
+                    break;
+                case "clearBindings":
+                    if (!window.confirm("清除所有域名绑定？")) break;
+                    GM_deleteValue(BINDINGS);
+                    resetLookup();
+                    connectionTest++;
+                    respond("域名绑定已清除");
+                    break;
+                case "save":
+                    try {
+                        GM_setValue(CONFIG, read(data));
+                        resetLookup();
+                        openPanel();
+                    } catch (error) {
+                        connectionTest++;
+                        respond(error.message, true);
+                    }
+                    break;
+                case "test": {
+                    const revision = ++connectionTest;
+                    try {
+                        const result = await rpc(read(data), "tools/list");
+                        const required = ["list_sources", "list_tags", "list_entries", "get_code"];
+                        if (!Array.isArray(result.tools) || !required.every((name) =>
+                            result.tools.some((entry) => entry.name === name))) throw new Error("缺少 auth MCP 工具");
+                        if (revision === connectionTest) respond("连接成功");
+                    } catch (error) {
+                        if (revision === connectionTest) respond(error.message, true);
+                    }
+                    break;
+                }
             }
-        }, "primary");
-        const row = node("div", "", "row");
-        row.append(test, save);
-        if (previous) row.append(button("返回", () => openPanel()));
-        body.append(node("h2", "MCP 设置"),
-            node("p", "在 auth 的设置 → MCP 中启用访问并创建凭据", "muted"),
-            labeled("MCP 地址", address), labeled("MCP 令牌", token), row, status.label);
-        (previous ? address : token).focus();
+        };
+        frame.addEventListener("load", () => {
+            frame.contentWindow.postMessage(offer, "*", [channel.port2]);
+        }, { once: true });
+
+        const markup = `<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <style>${styles}
+                :root { color-scheme:light dark }
+                body.surface { margin:0; padding:3px }
+                [hidden] { display:none }
+                .token-field { display:grid; gap:5px }
+                .credential { display:flex; gap:8px }
+                .credential input { flex:1 }
+            </style>
+            <body class="surface stack">
+                <h2>设置</h2>
+                <label for="address">MCP 服务地址
+                    <input id="address" type="url" placeholder="https://example.com/mcp"
+                        autocomplete="off" spellcheck="false">
+                    <small>HTTPS · 本地 HTTP（localhost、127.0.0.1）</small>
+                </label>
+                <div class="token-field">
+                    <label for="token">MCP 令牌</label>
+                    <div class="credential">
+                        <input id="token" type="password" autocomplete="off" spellcheck="false">
+                        <button id="reveal" type="button" aria-pressed="false">显示</button>
+                    </div>
+                </div>
+                <div class="row">
+                    <button id="test" type="button">测试连接</button>
+                    <button id="save" class="primary" type="button">保存</button>
+                    <button id="back" type="button" hidden>返回</button>
+                </div>
+                <div class="row">
+                    <button id="clear" type="button" hidden>清除设置</button>
+                    <button id="clearBindings" type="button">清除绑定</button>
+                </div>
+                <p id="status" class="status muted" role="status"></p>
+                <script>(${settingsForm})(${JSON.stringify(offer)}, ${JSON.stringify(proof)})</script>
+            </body></html>`;
+        frame.src = "data:text/html;charset=utf-8," + encodeURIComponent(markup);
+        body.append(frame, fallback.label);
     }
 
     function openPanel(initialEntry) {
@@ -634,6 +799,7 @@
 
         async function loadEntries() {
             clearTimeout(debounce);
+            if (!current()) return;
             const revision = ++loading;
             const query = search.value.trim();
             const args = { limit: 100 };
@@ -791,12 +957,14 @@
     }
 
     GM_registerMenuCommand("auth · 验证码", () => openPanel());
-    GM_registerMenuCommand("auth · MCP 设置", openSettings);
-    GM_registerMenuCommand("auth · 清除绑定", () => {
-        if (!window.confirm("清除 auth 脚本中的所有域名绑定？")) return;
-        GM_setValue(BINDINGS, {});
-        showNotice("域名绑定已清除");
-        scheduleScan();
+    GM_registerMenuCommand("auth · 设置", openSettings);
+    GM_addValueChangeListener(CONFIG, (_key, _old, _updated, remote) => {
+        if (!remote) return;
+        resetLookup();
+        if (dialog?.open) openPanel();
+    });
+    GM_addValueChangeListener(BINDINGS, (_key, _old, _updated, remote) => {
+        if (remote) resetLookup();
     });
     document.addEventListener("focusin", scheduleScan);
     document.addEventListener("visibilitychange", scheduleScan);
@@ -813,13 +981,5 @@
         attributeFilter: ["id", "name", "placeholder", "aria-label", "autocomplete", "inputmode",
             "maxlength", "class", "style", "type", "hidden", "disabled", "readonly", "inert"],
     });
-    if (location.origin === SETTINGS_ORIGIN) {
-        const url = new URL(location.href);
-        if (url.searchParams.get(SETTINGS_FLAG) === "1") {
-            url.searchParams.delete(SETTINGS_FLAG);
-            history.replaceState(history.state, "", url);
-            openSettings();
-        }
-    }
     scheduleScan();
 })();
