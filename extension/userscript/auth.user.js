@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         auth 验证码填充
 // @namespace    https://auth.oonn.me/
-// @version      0.1.0
+// @version      0.1.1
 // @description  通过 auth MCP 查找、复制和填充验证码
 // @match        https://*/*
 // @run-at       document-idle
@@ -13,6 +13,8 @@
 // @grant        GM_registerMenuCommand
 // @grant        GM_openInTab
 // @connect      auth.oonn.me
+// @downloadURL  https://raw.githubusercontent.com/chuyiyue/auth/feat/auth-workers-v0.1/extension/userscript/auth.user.js
+// @updateURL    https://raw.githubusercontent.com/chuyiyue/auth/feat/auth-workers-v0.1/extension/userscript/auth.user.js
 // ==/UserScript==
 
 (() => {
