@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         auth 验证码填充
 // @namespace    urn:chuyiyue:auth-userscript
-// @version      0.2.2
+// @version      0.2.3
 // @description  通过 auth MCP 查找、复制和填充验证码
 // @icon         https://raw.githubusercontent.com/chuyiyue/auth/feat/auth-workers-v0.1/web/apps/auth/public/images/brand/icon-default-192.png
 // @icon64       https://raw.githubusercontent.com/chuyiyue/auth/feat/auth-workers-v0.1/web/apps/auth/public/images/brand/icon-default-192.png
@@ -318,11 +318,11 @@
             pointer-events:none !important; color-scheme:light dark !important }
         * { box-sizing:border-box }
         .surface, dialog { --paper:#fbfafc; --card:#fff; --ink:#242029; --muted:#615a68; --line:#e4dce9;
-            --accent:#7f17b3; --wash:#f4e9fa; --danger:#a12d45; color:var(--ink);
+            --accent:#7f17b3; --wash:#f4e9fa; --danger:#a12d45; --switch-off:#0000001f; color:var(--ink);
             font:14px/1.5 system-ui, sans-serif; pointer-events:auto }
         @media (prefers-color-scheme:dark) {
             .surface, dialog { --paper:#211b25; --card:#2b2331; --ink:#f7effa; --muted:#c1b4ca;
-                --line:#46394d; --accent:#dfa7ff; --wash:#382244; --danger:#ff9cb0 }
+                --line:#46394d; --accent:#dfa7ff; --wash:#382244; --danger:#ff9cb0; --switch-off:#ffffff29 }
         }
         dialog { width:min(480px, calc(100vw - 24px)); max-width:none; max-height:calc(100dvh - 24px);
             padding:0; border:1px solid var(--line); border-radius:24px; background:var(--paper);
@@ -356,7 +356,14 @@
         .status { min-height:21px; overflow-wrap:anywhere }
         .error { color:var(--danger) }
         .actions { border-top:1px solid var(--line); padding-top:12px; display:grid; gap:8px; overflow-wrap:anywhere }
-        .launcher { position:fixed; display:grid; place-items:center; width:40px; height:40px;
+        .launcher-option { display:flex; align-items:center; justify-content:space-between; gap:12px;
+            padding:12px 0 0; border-top:1px solid var(--line); color:var(--ink); cursor:pointer }
+        .launcher-toggle { appearance:none; display:flex; flex:none; align-items:center; width:40px; height:24px;
+            margin:0; padding:2px; border:0; border-radius:12px; background:var(--switch-off); cursor:pointer }
+        .launcher-toggle::before { content:""; width:20px; height:20px; border-radius:50%; background:#fff }
+        .launcher-toggle:checked { background:#2eca45 }
+        .launcher-toggle:checked::before { transform:translateX(16px) }
+        .launcher { position:fixed; right:16px; bottom:16px; display:grid; place-items:center; width:40px; height:40px;
             padding:0; border:1px solid #ffffff80; border-radius:13px; background:#9610d6;
             box-shadow:0 3px 12px #210f3240; cursor:grab; touch-action:none; user-select:none;
             -webkit-touch-callout:none }
@@ -410,6 +417,7 @@
                 launcherToggle = undefined;
                 clearInterval(countdownTimer);
                 dialog.replaceChildren();
+                updateLauncher();
                 scheduleScan();
             }
         });
@@ -449,7 +457,7 @@
 
     function updateLauncher() {
         launcher.hidden = launcherHidden;
-        if (launcherToggle) launcherToggle.textContent = launcherHidden ? "显示悬浮按钮" : "隐藏悬浮按钮";
+        if (launcherToggle) launcherToggle.checked = !launcherHidden;
         if (launcherHidden || launcherDrag || dialog.open) return;
         const preferred = launcherBounds(launcherPosition?.x, launcherPosition?.y);
         const positions = [preferred, launcherBounds(undefined, 0),
@@ -629,10 +637,14 @@
     function openSettings() {
         const previous = config();
         const { body, current } = shell();
-        launcherToggle = button(launcherHidden ? "显示悬浮按钮" : "隐藏悬浮按钮",
-            () => setLauncherHidden(!launcherHidden), "launcher-toggle");
-        const launcherOptions = node("div", "", "row");
-        launcherOptions.append(launcherToggle);
+        const toggle = node("input", "", "launcher-toggle");
+        toggle.type = "checkbox";
+        toggle.setAttribute("role", "switch");
+        toggle.checked = !launcherHidden;
+        toggle.addEventListener("change", () => setLauncherHidden(!toggle.checked));
+        launcherToggle = toggle;
+        const launcherOption = labeled("悬浮按钮", toggle);
+        launcherOption.className = "launcher-option";
         const frame = node("iframe");
         frame.title = "MCP 设置";
         frame.setAttribute("sandbox", "allow-scripts");
@@ -765,7 +777,7 @@
                 <script>(${settingsForm})(${JSON.stringify(offer)}, ${JSON.stringify(proof)})</script>
             </body></html>`;
         frame.src = "data:text/html;charset=utf-8," + encodeURIComponent(markup);
-        body.append(frame, fallback.label, launcherOptions);
+        body.append(frame, fallback.label, launcherOption);
     }
 
     function openPanel(initialEntry) {
@@ -1088,14 +1100,12 @@
     }
 
     GM_registerMenuCommand("auth · 验证码", () => openPanel());
-    GM_registerMenuCommand("auth · 设置", () => {
-        setLauncherHidden(false);
-        openSettings();
-    });
+    GM_registerMenuCommand("auth · 设置", openSettings);
     GM_addValueChangeListener(LAUNCHER_HIDDEN, (_key, _old, updated, remote) => {
         if (!remote) return;
         launcherHidden = updated === true;
         updateLauncher();
+        placeQuick();
     });
     GM_addValueChangeListener(LAUNCHER_POSITION, (_key, _old, updated, remote) => {
         if (!remote) return;
