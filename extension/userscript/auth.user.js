@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         auth 验证码填充
 // @namespace    urn:chuyiyue:auth-userscript
-// @version      0.2.1
+// @version      0.2.2
 // @description  通过 auth MCP 查找、复制和填充验证码
 // @icon         https://raw.githubusercontent.com/chuyiyue/auth/feat/auth-workers-v0.1/web/apps/auth/public/images/brand/icon-default-192.png
 // @icon64       https://raw.githubusercontent.com/chuyiyue/auth/feat/auth-workers-v0.1/web/apps/auth/public/images/brand/icon-default-192.png
@@ -28,6 +28,8 @@
 
     const CONFIG = "auth.config";
     const BINDINGS = "auth.bindings";
+    const LAUNCHER_POSITION = "auth.launcherPosition";
+    const LAUNCHER_HIDDEN = "auth.launcherHidden";
     const hostname = location.hostname.toLowerCase().replace(/\.$/, "");
     const valueSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
     const metadata = new Map();
@@ -290,8 +292,30 @@
         return logo;
     }
 
+    function launcherIcon() {
+        const ns = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(ns, "svg");
+        svg.setAttribute("viewBox", "0 0 192 192");
+        svg.setAttribute("aria-hidden", "true");
+        const ring = document.createElementNS(ns, "path");
+        ring.setAttribute("fill", "#fff");
+        ring.setAttribute("fill-rule", "evenodd");
+        ring.setAttribute("stroke", "#1c1c1c");
+        ring.setAttribute("stroke-width", "4.3");
+        ring.setAttribute("d", "M154 96 A58 59 0 1 1 38 96 A58 59 0 1 1 154 96 Z M118 96 A22 25 0 1 1 74 96 A22 25 0 1 1 118 96 Z");
+        const shield = document.createElementNS(ns, "path");
+        shield.setAttribute("fill", "#c36fff");
+        shield.setAttribute("stroke", "#1c1c1c");
+        shield.setAttribute("stroke-width", "4");
+        shield.setAttribute("stroke-linejoin", "round");
+        shield.setAttribute("d", "M28 45 Q40 44 51 39 Q61 45 73 47 L71 70 Q70 84 47 93 Q25 83 26 68 Z");
+        svg.append(ring, shield);
+        return svg;
+    }
+
     const styles = `
-        :host { all:initial; position:fixed; inset:0; z-index:2147483647; pointer-events:none; color-scheme:light dark }
+        :host { all:initial !important; position:fixed !important; inset:0 !important; z-index:2147483647 !important;
+            pointer-events:none !important; color-scheme:light dark !important }
         * { box-sizing:border-box }
         .surface, dialog { --paper:#fbfafc; --card:#fff; --ink:#242029; --muted:#615a68; --line:#e4dce9;
             --accent:#7f17b3; --wash:#f4e9fa; --danger:#a12d45; color:var(--ink);
@@ -332,16 +356,26 @@
         .status { min-height:21px; overflow-wrap:anywhere }
         .error { color:var(--danger) }
         .actions { border-top:1px solid var(--line); padding-top:12px; display:grid; gap:8px; overflow-wrap:anywhere }
+        .launcher { position:fixed; display:grid; place-items:center; width:40px; height:40px;
+            padding:0; border:1px solid #ffffff80; border-radius:13px; background:#9610d6;
+            box-shadow:0 3px 12px #210f3240; cursor:grab; touch-action:none; user-select:none;
+            -webkit-touch-callout:none }
+        .launcher:hover { background:#810bb9 }
+        .launcher:active { cursor:grabbing }
+        .launcher svg { width:100%; height:100%; pointer-events:none }
         .quick { position:fixed; background:var(--card); border:1px solid var(--line); border-radius:12px;
             display:flex; align-items:center; padding:2px; gap:2px; box-shadow:0 4px 18px #210f3220 }
         .quick button { border:0; padding:3px 5px }
         .quick .logo { width:23px; height:23px; border-radius:7px; font-size:16px }
-        .quick[hidden], .actions[hidden] { display:none }
+        .launcher[hidden], .quick[hidden], .actions[hidden] { display:none }
         .notice { position:fixed; bottom:12px; right:12px; max-width:calc(100vw - 24px); padding:8px 12px;
             background:var(--card); border:1px solid var(--line); border-radius:12px; pointer-events:none }
     `;
 
-    let host, root, dialog, quick, toast, toastTimer;
+    let host, root, dialog, launcher, launcherToggle, quick, toast, toastTimer;
+    let launcherPosition = GM_getValue(LAUNCHER_POSITION, null);
+    let launcherHidden = GM_getValue(LAUNCHER_HIDDEN, false) === true;
+    let launcherDrag;
     let view = 0;
     let countdownTimer;
     let dismissed = false;
@@ -373,6 +407,7 @@
             if (!dialog.open) {
                 view++;
                 closeSettings?.();
+                launcherToggle = undefined;
                 clearInterval(countdownTimer);
                 dialog.replaceChildren();
                 scheduleScan();
@@ -391,8 +426,92 @@
         });
         hide.setAttribute("aria-label", "本页关闭浮标");
         quick.append(open, apply, hide);
-        root.append(quick, dialog);
+        launcher = makeLauncher();
+        root.append(launcher, quick, dialog);
         document.documentElement.append(host);
+        updateLauncher();
+    }
+
+    function launcherBounds(x, y) {
+        const { clientWidth, clientHeight } = document.documentElement;
+        const maxX = Math.max(0, clientWidth - launcher.offsetWidth - 16);
+        const maxY = Math.max(0, clientHeight - launcher.offsetHeight - 16);
+        return {
+            x: Number.isFinite(x) ? Math.min(maxX, Math.max(Math.min(16, maxX), x)) : maxX,
+            y: Number.isFinite(y) ? Math.min(maxY, Math.max(Math.min(16, maxY), y)) : maxY,
+        };
+    }
+
+    function paintLauncher({ x, y }) {
+        launcher.style.left = `${x}px`;
+        launcher.style.top = `${y}px`;
+    }
+
+    function updateLauncher() {
+        launcher.hidden = launcherHidden;
+        if (launcherToggle) launcherToggle.textContent = launcherHidden ? "显示悬浮按钮" : "隐藏悬浮按钮";
+        if (launcherHidden || launcherDrag || dialog.open) return;
+        const preferred = launcherBounds(launcherPosition?.x, launcherPosition?.y);
+        const positions = [preferred, launcherBounds(undefined, 0),
+            launcherBounds(0, undefined), launcherBounds(0, 0)];
+        const { offsetWidth: width, offsetHeight: height } = launcher;
+        paintLauncher(positions.find(({ x, y }) => !coversPageControl(x, y, width, height)) || preferred);
+    }
+
+    function setLauncherHidden(hidden) {
+        if (launcherHidden === hidden) return;
+        launcherHidden = hidden;
+        GM_setValue(LAUNCHER_HIDDEN, hidden);
+        updateLauncher();
+    }
+
+    function makeLauncher() {
+        const control = node("button", "", "surface launcher");
+        control.type = "button";
+        control.setAttribute("aria-label", "打开 auth");
+        control.title = "打开 auth · 拖动移动 · 右键隐藏";
+        control.append(launcherIcon());
+        let suppressClick = false;
+        control.addEventListener("click", (event) => {
+            if (event.isTrusted && (!suppressClick || event.detail === 0)) openPanel();
+        });
+        control.addEventListener("contextmenu", (event) => {
+            if (!event.isTrusted) return;
+            event.preventDefault();
+            setLauncherHidden(true);
+        });
+        control.addEventListener("pointerdown", (event) => {
+            if (!event.isTrusted || !event.isPrimary || event.button !== 0) return;
+            const { left, top } = control.getBoundingClientRect();
+            suppressClick = false;
+            launcherDrag = { id: event.pointerId, x: event.clientX, y: event.clientY, left, top };
+            control.setPointerCapture(event.pointerId);
+        });
+        control.addEventListener("pointermove", (event) => {
+            if (!event.isTrusted || launcherDrag?.id !== event.pointerId) return;
+            const dx = event.clientX - launcherDrag.x;
+            const dy = event.clientY - launcherDrag.y;
+            if (!suppressClick && Math.hypot(dx, dy) < 5) return;
+            suppressClick = true;
+            launcherDrag.position = launcherBounds(launcherDrag.left + dx, launcherDrag.top + dy);
+            paintLauncher(launcherDrag.position);
+        });
+        control.addEventListener("pointerup", (event) => {
+            if (!event.isTrusted || launcherDrag?.id !== event.pointerId) return;
+            if (launcherDrag.position) {
+                launcherPosition = launcherDrag.position;
+                GM_setValue(LAUNCHER_POSITION, launcherPosition);
+            }
+            launcherDrag = undefined;
+            updateLauncher();
+            placeQuick();
+        });
+        control.addEventListener("lostpointercapture", (event) => {
+            if (!event.isTrusted || launcherDrag?.id !== event.pointerId) return;
+            launcherDrag = undefined;
+            updateLauncher();
+        });
+        return control;
     }
 
     function showNotice(message, error = false) {
@@ -408,6 +527,7 @@
     function shell() {
         mount();
         closeSettings?.();
+        launcherToggle = undefined;
         const revision = ++view;
         clearInterval(countdownTimer);
         const header = node("header");
@@ -509,6 +629,10 @@
     function openSettings() {
         const previous = config();
         const { body, current } = shell();
+        launcherToggle = button(launcherHidden ? "显示悬浮按钮" : "隐藏悬浮按钮",
+            () => setLauncherHidden(!launcherHidden), "launcher-toggle");
+        const launcherOptions = node("div", "", "row");
+        launcherOptions.append(launcherToggle);
         const frame = node("iframe");
         frame.title = "MCP 设置";
         frame.setAttribute("sandbox", "allow-scripts");
@@ -641,7 +765,7 @@
                 <script>(${settingsForm})(${JSON.stringify(offer)}, ${JSON.stringify(proof)})</script>
             </body></html>`;
         frame.src = "data:text/html;charset=utf-8," + encodeURIComponent(markup);
-        body.append(frame, fallback.label);
+        body.append(frame, fallback.label, launcherOptions);
     }
 
     function openPanel(initialEntry) {
@@ -873,6 +997,22 @@
         }
     }
 
+    function overlaps(x, y, width, height, rect) {
+        return x < rect.right && x + width > rect.left && y < rect.bottom && y + height > rect.top;
+    }
+
+    function coversPageControl(x, y, width, height) {
+        const controls = "input, button, select, textarea, label, a[href], [role=button], [contenteditable=true]";
+        for (const dx of [1, width / 2, width - 1]) {
+            for (const dy of [1, height / 2, height - 1]) {
+                if (document.elementsFromPoint(x + dx, y + dy).some((element) => element.closest(controls))) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     function placeQuick() {
         if (!quick || dialog.open || !suggested || !target.length || dismissed) return;
         if (!target.every(visible)) {
@@ -890,25 +1030,12 @@
         const aligned = Math.max(6, Math.min(right - width, innerWidth - width - 6));
         const placements = [[right + 8, centered], [left - width - 8, centered],
             [aligned, top - height - 6], [aligned, bottom + 6]];
-        const controls = "input, button, select, textarea, label, a[href], [role=button], [contenteditable=true]";
-        const nearby = new Set();
-        const position = placements.find(([x, y]) => {
-            if (bottom <= 0 || top >= innerHeight || right <= 0 || left >= innerWidth ||
-                x < 4 || y < 4 || x + width > innerWidth - 4 || y + height > innerHeight - 4) return false;
-            for (const dx of [1, width / 2, width - 1]) {
-                for (const dy of [1, height / 2, height - 1]) {
-                    for (const candidate of document.elementsFromPoint(x + dx, y + dy)) {
-                        const control = candidate.closest(controls);
-                        if (control) nearby.add(control);
-                    }
-                }
-            }
-            const overlaps = [...nearby].some((control) => {
-                const rect = control.getBoundingClientRect();
-                return x < rect.right && x + width > rect.left && y < rect.bottom && y + height > rect.top;
-            });
-            return !overlaps;
-        });
+        const launcherRect = launcher.getBoundingClientRect();
+        const position = placements.find(([x, y]) =>
+            bottom > 0 && top < innerHeight && right > 0 && left < innerWidth &&
+            x >= 4 && y >= 4 && x + width <= innerWidth - 4 && y + height <= innerHeight - 4 &&
+            (launcher.hidden || !overlaps(x, y, width, height, launcherRect)) &&
+            !coversPageControl(x, y, width, height));
         quick.hidden = !position;
         if (position) {
             quick.style.left = `${position[0]}px`;
@@ -954,12 +1081,27 @@
         if (scanTimer) return;
         scanTimer = setTimeout(() => {
             scanTimer = undefined;
+            mount();
+            updateLauncher();
             void scan();
         }, 100);
     }
 
     GM_registerMenuCommand("auth · 验证码", () => openPanel());
-    GM_registerMenuCommand("auth · 设置", openSettings);
+    GM_registerMenuCommand("auth · 设置", () => {
+        setLauncherHidden(false);
+        openSettings();
+    });
+    GM_addValueChangeListener(LAUNCHER_HIDDEN, (_key, _old, updated, remote) => {
+        if (!remote) return;
+        launcherHidden = updated === true;
+        updateLauncher();
+    });
+    GM_addValueChangeListener(LAUNCHER_POSITION, (_key, _old, updated, remote) => {
+        if (!remote) return;
+        launcherPosition = updated;
+        updateLauncher();
+    });
     GM_addValueChangeListener(CONFIG, (_key, _old, _updated, remote) => {
         if (!remote) return;
         resetLookup();
@@ -983,5 +1125,6 @@
         attributeFilter: ["id", "name", "placeholder", "aria-label", "autocomplete", "inputmode",
             "maxlength", "class", "style", "type", "hidden", "disabled", "readonly", "inert"],
     });
+    mount();
     scheduleScan();
 })();
