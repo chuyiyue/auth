@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         auth 验证码填充
 // @namespace    urn:chuyiyue:auth-userscript
-// @version      0.2.3
+// @version      0.2.4
 // @description  通过 auth MCP 查找、复制和填充验证码
 // @icon         https://raw.githubusercontent.com/chuyiyue/auth/feat/auth-workers-v0.1/web/apps/auth/public/images/brand/icon-default-192.png
 // @icon64       https://raw.githubusercontent.com/chuyiyue/auth/feat/auth-workers-v0.1/web/apps/auth/public/images/brand/icon-default-192.png
@@ -318,7 +318,7 @@
             pointer-events:none !important; color-scheme:light dark !important }
         * { box-sizing:border-box }
         .surface, dialog { --paper:#fbfafc; --card:#fff; --ink:#242029; --muted:#615a68; --line:#e4dce9;
-            --accent:#7f17b3; --wash:#f4e9fa; --danger:#a12d45; --switch-off:#0000001f; color:var(--ink);
+            --accent:#9610d6; --wash:#f4e9fa; --danger:#a12d45; --switch-off:#0000001f; color:var(--ink);
             font:14px/1.5 system-ui, sans-serif; pointer-events:auto }
         @media (prefers-color-scheme:dark) {
             .surface, dialog { --paper:#211b25; --card:#2b2331; --ink:#f7effa; --muted:#c1b4ca;
@@ -345,14 +345,23 @@
         button:disabled { opacity:.55; cursor:default }
         button:focus-visible,input:focus-visible,select:focus-visible { outline:2px solid var(--accent); outline-offset:2px }
         input,select { width:100%; min-width:0; background:var(--card); padding:8px 10px }
-        .primary,.selected { background:var(--wash); border-color:var(--accent); color:var(--accent) }
+        .primary { background:#9610d6; color:white; border-color:transparent }
+        .primary:hover { background:#810bb9 }
+        .selected { background:var(--wash); border-color:var(--accent); color:var(--accent) }
         .row { display:flex; flex-wrap:wrap; align-items:center; gap:8px }
         .filters { display:grid; grid-template-columns:1fr 1fr; gap:8px }
         .stack { display:grid; gap:12px }
         .stack > * { min-width:0 }
-        .entries { display:grid; gap:6px; max-height:min(220px, 32vh); overflow:auto; padding:3px }
-        .entry { text-align:left; display:grid; overflow:hidden; padding:8px 11px }
+        .entries { display:grid; grid-template-columns:minmax(0,1fr); grid-auto-rows:68px; gap:6px; max-height:min(220px, 32vh); overflow:auto; padding:3px }
+        .entry { text-align:left; display:grid; grid-template-columns:minmax(0,1fr) auto;
+            align-items:center; column-gap:10px; overflow:hidden; padding:8px 11px }
         .entry > * { overflow:hidden; text-overflow:ellipsis }
+        .entry small:nth-child(even) { text-align:right; max-width:110px }
+        .tags { display:flex; gap:4px; justify-content:flex-end; max-width:110px }
+        .tags span { border-radius:12px; color:var(--accent); background:var(--wash); padding:1px 7px;
+            overflow:hidden; text-overflow:ellipsis }
+        .code { color:var(--accent); font:bold 25px/1.2 monospace; letter-spacing:2px }
+        .actions p:empty, .code:empty, main > p:empty, .entries:empty { display:none }
         .status { min-height:21px; overflow-wrap:anywhere }
         .error { color:var(--danger) }
         .actions { border-top:1px solid var(--line); padding-top:12px; display:grid; gap:8px; overflow-wrap:anywhere }
@@ -588,7 +597,7 @@
                     address.value = data.url;
                     token.placeholder = data.url ? "留空保留令牌" : "MCP 令牌";
                     clear.hidden = back.hidden = !data.url;
-                    status.textContent = data.url ? "" : "请先配置 MCP";
+                    status.textContent = data.url ? "已保存地址，留空保留原令牌" : "请先配置 MCP";
                     address.focus();
                 } else {
                     test.disabled = false;
@@ -715,7 +724,7 @@
                     try {
                         GM_setValue(CONFIG, read(data));
                         resetLookup();
-                        openPanel();
+                        openPanel(undefined, "设置已保存");
                     } catch (error) {
                         connectionTest++;
                         respond(error.message, true);
@@ -744,18 +753,22 @@
             <meta name="viewport" content="width=device-width, initial-scale=1">
             <style>${styles}
                 :root { color-scheme:light dark }
-                body.surface { margin:0; padding:3px }
+                body.surface { margin:0; padding:4px; background:var(--paper) }
+                h2 { margin:0 }
+                #status:not(.error) { color:var(--accent) }
+                .manage { border-top:1px solid var(--line); padding-top:12px }
+                .manage button { color:var(--danger) }
                 [hidden] { display:none }
                 .token-field { display:grid; gap:5px }
                 .credential { display:flex; gap:8px }
                 .credential input { flex:1 }
             </style>
             <body class="surface stack">
-                <h2>设置</h2>
+                <h2>绑定 MCP</h2>
                 <label for="address">MCP 服务地址
                     <input id="address" type="url" placeholder="https://example.com/mcp"
                         autocomplete="off" spellcheck="false">
-                    <small>HTTPS · 本地 HTTP（localhost、127.0.0.1）</small>
+                    <small>仅本机地址支持 HTTP</small>
                 </label>
                 <div class="token-field">
                     <label for="token">MCP 令牌</label>
@@ -765,22 +778,22 @@
                     </div>
                 </div>
                 <div class="row">
-                    <button id="test" type="button">测试连接</button>
+                    <button id="test" type="button">测试</button>
                     <button id="save" class="primary" type="button">保存</button>
                     <button id="back" type="button" hidden>返回</button>
                 </div>
-                <div class="row">
+                <p id="status" class="status muted" role="status"></p>
+                <div class="row manage">
                     <button id="clear" type="button" hidden>清除设置</button>
                     <button id="clearBindings" type="button">清除绑定</button>
                 </div>
-                <p id="status" class="status muted" role="status"></p>
                 <script>(${settingsForm})(${JSON.stringify(offer)}, ${JSON.stringify(proof)})</script>
             </body></html>`;
         frame.src = "data:text/html;charset=utf-8," + encodeURIComponent(markup);
         body.append(frame, fallback.label, launcherOption);
     }
 
-    function openPanel(initialEntry) {
+    function openPanel(initialEntry, message = "") {
         const settings = config();
         if (!settings) return openSettings();
         const { body, current } = shell();
@@ -795,8 +808,10 @@
         filters.append(labeled("数据源", source), labeled("标签", tag));
         const results = node("div", "", "entries");
         const status = statusLine();
+        status.set(message);
         const limit = node("p", "", "muted");
         const selection = node("strong");
+        const display = node("output", "", "code");
         const timing = node("p", "", "muted");
         const actions = node("div", "", "actions");
         const row = node("div", "", "row");
@@ -866,12 +881,14 @@
                 GM_setClipboard(code, "text");
                 status.set(next ? "下一码已复制" : "当前码已复制");
                 clearInterval(countdownTimer);
+                display.textContent = code;
                 const update = () => {
                     if (deadline === null) {
                         timing.textContent = next ? "计数型下一码仅供预览" : "计数型验证码";
                         return false;
                     }
                     const seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+                    if (!seconds) display.textContent = "";
                     timing.textContent = seconds ? (next ? `下一码约 ${seconds} 秒后生效` : `当前码约 ${seconds} 秒后到期`) :
                         (next ? "下一码已到预计生效时间" : "当前码已到期");
                     return seconds > 0;
@@ -902,7 +919,7 @@
 
         row.append(button("当前码", () => copy(false), "primary"),
             button("下一码", () => copy(true)), button("绑定域名", bind));
-        actions.append(selection, row, timing);
+        actions.append(selection, row, display, timing);
 
         function render() {
             results.replaceChildren(...listed.map((entry) => {
@@ -911,7 +928,7 @@
                     chosen = entry;
                     selectionRevision++;
                     clearInterval(countdownTimer);
-                    timing.textContent = "";
+                    display.textContent = timing.textContent = "";
                     status.set("");
                     for (const peer of results.children) {
                         const active = peer === item;
@@ -922,8 +939,13 @@
                 }, selected ? "entry selected" : "entry");
                 item.setAttribute("aria-pressed", String(selected));
                 const name = sources.find((item) => item.sourceId === entry.sourceId)?.name;
-                item.append(node("strong", entryName(entry)),
-                    node("small", [entry.account, name, ...entry.tags].filter(Boolean).join(" · ")));
+                const badges = node("small", "", "tags");
+                for (const tag of entry.tags) {
+                    const label = tag.replace(/^#+/, "");
+                    if (label) badges.append(node("span", label));
+                }
+                item.append(node("strong", entryName(entry)), badges,
+                    node("small", entry.issuer ? entry.account : ""), node("small", name));
                 return item;
             }));
             showSelection();
@@ -931,6 +953,11 @@
 
         function showSelection() {
             actions.hidden = !chosen;
+            if (!chosen) {
+                selectionRevision++;
+                clearInterval(countdownTimer);
+                display.textContent = timing.textContent = "";
+            }
             if (chosen) selection.textContent = [entryName(chosen),
                 chosen.issuer && chosen.account].filter(Boolean).join(" · ");
         }
@@ -949,12 +976,19 @@
                 const result = await list(settings, "list_entries", args);
                 if (!current() || revision !== loading) return;
                 listed = result.entries;
+                const filtered = Boolean(query || source.value || tag.value);
+                if (chosen && (filtered || !result.truncated) &&
+                    !listed.some((entry) => sameEntry(entry, chosen))) {
+                    chosen = undefined;
+                    status.set("");
+                }
                 limit.textContent = result.truncated ? `显示前 100 项，共 ${result.total} 项，可缩小搜索范围` :
-                    (listed.length ? "" : "没有匹配的条目");
+                    (listed.length ? "" : filtered ? "没有匹配的条目" : "暂无可读条目");
                 render();
             } catch (error) {
                 if (!current() || revision !== loading) return;
                 listed = [];
+                chosen = undefined;
                 render();
                 status.set(error.message, true);
             }
