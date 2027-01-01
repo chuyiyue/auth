@@ -1,3 +1,9 @@
+# NOTE (2027-01-01): GitHub Actions stopped triggering for this repo
+# (branch/tag pushes produced no runs, workflow_dispatch returns 422
+# because this workflow is not on the default branch). The 27.01.01.1
+# release was deployed manually from a clean checkout with the same
+# release-version script, Worker vars and --tag, preserving existing
+# secrets. Re-check Actions before relying on this workflow again.
 name: auth deploy
 
 on:
