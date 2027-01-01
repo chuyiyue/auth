@@ -14,7 +14,6 @@ import { createMcpAdminHandler } from "./mcp-admin";
 import { createMcpHandler } from "./mcp";
 import { MCP_PATH } from "./mcp-store";
 import {
-    API_VERSION,
     HTML_SECURITY_HEADERS,
     SECURITY_HEADERS,
     SERVICE_NAME,
@@ -30,6 +29,10 @@ export interface WorkerEnv {
     APP_NAME: string;
     ALLOW_REGISTRATION: string;
     ADMIN_USERNAME?: string;
+    /** Date-based release identity injected at deploy time; absent in dev. */
+    APP_VERSION?: string;
+    APP_COMMIT?: string;
+    APP_DEPLOYED_AT?: string;
     ADMIN_PASSWORD_HASH?: string;
     SESSION_SECRET?: string;
     /**
@@ -46,12 +49,16 @@ export interface HealthData {
     status: "ok";
     service: typeof SERVICE_NAME;
     version: string;
+    commit: string | null;
+    deployedAt: string | null;
 }
 
 export interface ConfigData {
     appName: string;
     allowRegistration: boolean;
     version: string;
+    commit: string | null;
+    deployedAt: string | null;
     capabilities: ReturnType<typeof snapshotCapabilities>;
 }
 
@@ -102,7 +109,9 @@ export const createApiApp = () => {
             success<HealthData>({
                 status: "ok",
                 service: SERVICE_NAME,
-                version: API_VERSION,
+                version: c.env?.APP_VERSION || "dev",
+                commit: c.env?.APP_COMMIT || null,
+                deployedAt: c.env?.APP_DEPLOYED_AT || null,
             }),
             200,
         ),
@@ -113,7 +122,9 @@ export const createApiApp = () => {
             success<ConfigData>({
                 appName: appName(c.env),
                 allowRegistration: isRegistrationAllowed(c.env),
-                version: API_VERSION,
+                version: c.env?.APP_VERSION || "dev",
+                commit: c.env?.APP_COMMIT || null,
+                deployedAt: c.env?.APP_DEPLOYED_AT || null,
                 capabilities: snapshotCapabilities(),
             }),
             200,

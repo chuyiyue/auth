@@ -71,6 +71,8 @@ describe("GET /api/v1/health", () => {
         expect(typeof body.data.version).toBe("string");
         expect(body.data.version.length).toBeGreaterThan(0);
         expect(Object.keys(body.data).sort()).toEqual([
+            "commit",
+            "deployedAt",
             "service",
             "status",
             "version",

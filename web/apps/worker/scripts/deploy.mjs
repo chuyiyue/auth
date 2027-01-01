@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import { base64, derivePassword, PASSWORD_ITERATIONS } from "../src/password.ts";
 
 const { ADMIN_USERNAME = "alone", ADMIN_PASSWORD, SESSION_SECRET,
+    APP_VERSION, APP_COMMIT, APP_DEPLOYED_AT,
     CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, PATH, HOME } = process.env;
 
 if (!ADMIN_PASSWORD || ADMIN_PASSWORD.length > 1024 || !SESSION_SECRET || SESSION_SECRET !== SESSION_SECRET.trim() ||
@@ -29,5 +30,14 @@ function wrangler(args, input) {
 // so the login-gated version never goes live without its secrets.
 wrangler(["secret", "put", "ADMIN_PASSWORD_HASH"], encoded);
 wrangler(["secret", "put", "SESSION_SECRET"], SESSION_SECRET);
-wrangler(["deploy", "--var", `ADMIN_USERNAME:${ADMIN_USERNAME || "alone"}`]);
+const deployArgs = ["deploy", "--var", `ADMIN_USERNAME:${ADMIN_USERNAME || "alone"}`];
+if (APP_VERSION) {
+    deployArgs.push(
+        "--tag", `v${APP_VERSION}`,
+        "--var", `APP_VERSION:${APP_VERSION}`,
+        "--var", `APP_COMMIT:${APP_COMMIT || ""}`,
+        "--var", `APP_DEPLOYED_AT:${APP_DEPLOYED_AT || ""}`,
+    );
+}
+wrangler(deployArgs);
 console.log("Worker deployment and both secret updates succeeded");
