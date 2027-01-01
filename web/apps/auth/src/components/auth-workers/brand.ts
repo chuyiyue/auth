@@ -5,15 +5,16 @@
  * product name. This app is an independent, self-hosted client for Ente Auth
  * data; it is not operated by Ente.
  *
- * The version string is a build placeholder kept in one place so the release
- * step can bump it without touching components.
+ * The version is the date-based release identity (YY.MM.DD.x, Singapore
+ * date) injected by the deploy workflow as NEXT_PUBLIC_APP_VERSION;
+ * local/dev builds show "dev".
  */
 export const appBrandName = "onme";
 
 /** Product name. Shown in titles, the install name, and the sign-in form. */
 export const appProductName = "auth";
 
-export const appVersion = "0.1.0";
+export const appVersion = process.env.NEXT_PUBLIC_APP_VERSION || "dev";
 
 /** Source repository, linked from the sign-in screen. */
 export const sourceRepoURL = "https://github.com/chuyiyue/auth";

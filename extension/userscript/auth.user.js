@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         auth 验证码填充
 // @namespace    urn:chuyiyue:auth-userscript
-// @version      0.2.4
+// @version      27.01.01.1
 // @description  通过 auth MCP 查找、复制和填充验证码
 // @icon         https://raw.githubusercontent.com/chuyiyue/auth/feat/auth-workers-v0.1/web/apps/auth/public/images/brand/icon-default-192.png
 // @icon64       https://raw.githubusercontent.com/chuyiyue/auth/feat/auth-workers-v0.1/web/apps/auth/public/images/brand/icon-default-192.png
