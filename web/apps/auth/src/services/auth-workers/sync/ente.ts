@@ -64,7 +64,7 @@ export function createVaultEnteSync(
             checkSession,
             list: () => getSyncEntries(),
             save: saveSyncEntry,
-            // Roye 2026-12-22 19:21: a scan (open, pull, syncNow) never writes
+            // The maintainer 2026-12-22 19:21: a scan (open, pull, syncNow) never writes
             // back, so `enteCapabilities` below keeps the scan at "pull only".
             // `mayWrite` is left undefined because the per-row veto it used to
             // carry would also veto the single-entry channel, which shares this
@@ -156,7 +156,7 @@ export function createVaultEnteSync(
                         onReadError?.(decoded.failures);
                     if (!provider())
                         throw new Error("Ente source is disconnected");
-                    // Roye 19:21 rule 2: a display-only source is shown, never
+                    // The maintainer 19:21 rule 2: a display-only source is shown, never
                     // stored. The list is memory (`replaceLiveEntries`), the
                     // engine is handed no rows at all, and a display row can
                     // therefore neither be counted as a KV row nor be sent.

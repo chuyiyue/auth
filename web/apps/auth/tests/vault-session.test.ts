@@ -298,7 +298,7 @@ test("loads source partitions and preserves source when changing the sync target
 });
 
 test("a display-only source shows its codes without ever counting as KV rows", async () => {
-    // Roye 19:21 rule 2: display means show only. The codes reach the screen
+    // The maintainer 19:21 rule 2: display means show only. The codes reach the screen
     // through `replaceLiveEntries`, which is memory, and the export/KV backup
     // must not count them.
     const { replaceLiveEntries } =

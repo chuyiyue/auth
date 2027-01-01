@@ -2,7 +2,7 @@ import { inspectDataHealth } from "../sync/data-health";
 /**
  * The vault, opened by the account sign-in.
  *
- * Roye 2026-12-22 09:11 removed the vault password and the PIN: 「本来有账户密码
+ * The maintainer 2026-12-22 09:11 removed the vault password and the PIN: 「本来有账户密码
  * 就行了」. So there is nothing to derive, nothing to prompt for and nothing to
  * lock with — the administrator session is the only credential. The coordinator's
  * 09:12 ruling fixes how the key reaches the tab: the Worker keeps the master key
@@ -772,7 +772,7 @@ async function mount(
         // Opening the vault reads this deployment's own records and stops
         // there: the stored Ente sessions are read for their state, never
         // replayed against Ente. Syncing is a button (or a binding), so a first
-        // paint costs no Ente request and writes no sync history (Roye
+        // paint costs no Ente request and writes no sync history (the maintainer
         // 2026-12-22 19:14).
         if (ids.length) {
             vault.restoration = Promise.all(
@@ -1080,7 +1080,7 @@ export const refreshEntries = () =>
  *
  * A target list is a choice of destination, not an upload: `pending` says the
  * row is waiting for the user to send it (`exportEntry`), and nothing sends it on
- * its own. Roye 19:21 rule 3.
+ * its own. The maintainer 19:21 rule 3.
  */
 const targetList = (sourceIds: string[] | undefined) => [
     ...new Set((sourceIds ?? []).filter(Boolean)),
@@ -1160,7 +1160,7 @@ function editEntry(id: string, edit: (entry: VaultEntry) => VaultEntry) {
         // The remote branch copies an entry into its other KV partitions
         // (`syncDestinationIds`), which is a local fan-out on this deployment's
         // own store. Nothing here touches Ente: pointing an entry at an Ente
-        // source is a target list, and a target list is not an upload — Roye
+        // source is a target list, and a target list is not an upload — the maintainer
         // 19:21 rule 3 makes sending one code a separate, explicit action per
         // entry (`exportEntry`), so an edit never queues a remote write.
         if (
@@ -1179,7 +1179,7 @@ function editEntry(id: string, edit: (entry: VaultEntry) => VaultEntry) {
  * this is a local copy: those rows are KV rows, they carry no Ente mapping, and
  * they never become a way to write to somebody else's account. A copy that names
  * an Ente source stays `local-only` and is never handed to the engine as a row
- * that needs sending — Roye 19:21 rule 3 sends one explicitly chosen entry, and a
+ * that needs sending — the maintainer 19:21 rule 3 sends one explicitly chosen entry, and a
  * copy is not one.
  */
 async function reconcileCopies(vault: UnlockedVault, entry: VaultEntry) {
@@ -1568,7 +1568,7 @@ export const getEnteRestoration = async (id: string) =>
  *
  * This is the only call in this module that can write to Ente, and it is only
  * reachable from a screen that names one row and one target — there is no
- * "send everything" form of it, no scan, no hook that calls it. Roye 19:21 rule
+ * "send everything" form of it, no scan, no hook that calls it. The maintainer 19:21 rule
  * 3, and the reason the brief wants the engine to have one channel instead of a
  * bulk one.
  *

@@ -3,7 +3,7 @@ import { base64, unbase64, utf8 } from "./password";
 /**
  * The vault master key, wrapped for the account sign-in and stored in KV.
  *
- * Roye 2026-12-22 09:11: 「把保险库密码和 PIN 功能去掉，本来有账户密码就行了」.
+ * The maintainer 2026-12-22 09:11: 「把保险库密码和 PIN 功能去掉，本来有账户密码就行了」.
  * The vault password and the PIN are gone, so the key that opens the entries has
  * to be reachable from the one credential that is left — the administrator
  * sign-in — and the coordinator's design ruling (09:12) fixes where it is

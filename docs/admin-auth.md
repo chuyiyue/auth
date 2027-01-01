@@ -53,7 +53,7 @@ Base64 编码。部署脚本和 Worker 共用同一派生实现。24,000 次为 
 | 类型 | 名称 | 用途 |
 | --- | --- | --- |
 | Variable | `ADMIN_USERNAME` | 管理员名称，未设置时为 `alone` |
-| Secret | `ADMIN_PASSWORD` | 随机生成的独立访问密码，真实值由 Roye 决定 |
+| Secret | `ADMIN_PASSWORD` | 随机生成的独立访问密码，真实值由 维护者 决定 |
 | Secret | `SESSION_SECRET` | 独立随机会话签名密钥，建议至少 32 个随机字节并以 Base64 保存 |
 | Secret | `CLOUDFLARE_API_TOKEN` | 目标帐号的 Workers 部署令牌 |
 | Secret | `CLOUDFLARE_ACCOUNT_ID` | 目标 Cloudflare 帐号 ID |
@@ -66,4 +66,4 @@ Wrangler，再经 stdin 分别写入 `ADMIN_PASSWORD_HASH` 与 `SESSION_SECRET`�
 503。若中途失败，检查目标 Worker 后以相同仓库设置重跑手动 workflow。
 
 GitHub 要求手动 workflow 文件先存在于默认分支，之后才能通过 `workflow_dispatch`
-运行。真实凭据待 Roye 确定，本分支的验证仅使用本地合成凭据。
+运行。真实凭据待 维护者 确定，本分支的验证仅使用本地合成凭据。

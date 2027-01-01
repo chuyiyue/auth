@@ -72,7 +72,7 @@ const sourceFilterSx = {
  * Source filter. The selected source's mark and name are in the button, and
  * every option carries its own mark, so the two sources are told apart by shape
  * before the label is read. A long explanation lives in the button's tooltip
- * only: repeating it under the control was the duplication Roye flagged.
+ * only: repeating it under the control was the duplication the maintainer flagged.
  *
  * The button is a toolbar control (`size="bar"`), so it shares the search
  * field's and the layout switch's height and corner. The aggregate reads

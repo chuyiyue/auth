@@ -23,7 +23,7 @@ import { AppButton, Card, Chip, EmptyState, Notice, SectionHeader } from "./ui";
  * The persisted sync history, rendered as a section of the data sources screen.
  *
  * It used to be its own panel behind `/vault?panel=sync`, reached from a second
- * settings row that repeated what the data source row already said. Roye asked
+ * settings row that repeated what the data source row already said. The maintainer asked
  * for the two to be one page (2026-12-22 17:24), so the list is a section under
  * the sources now, and nothing else draws a second copy of it.
  *

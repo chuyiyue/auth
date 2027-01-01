@@ -4,7 +4,7 @@ import type React from "react";
  * Where the wordmark is drawn.
  *
  * `ShopLogo` is the brand word `onme`. `Auth` is the product word `auth`.
- * Roye asked for `auth` on the toolbar (2026-12-22 17:22) and at the top left
+ * The maintainer asked for `auth` on the toolbar (2026-12-22 17:22) and at the top left
  * of the sign-in screen (2026-12-22 21:51). On 2026-12-31 the product name
  * became `auth` everywhere a product name is written; `onme` stays the brand,
  * the same split as Ente and Ente Auth.

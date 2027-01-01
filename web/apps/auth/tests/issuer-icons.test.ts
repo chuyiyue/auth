@@ -107,7 +107,7 @@ test("every resolved icon points at a file that exists", () => {
 test("the issuers on the screenshot really have distinct artwork", () => {
     // The cards in the capture use these names; each must resolve to its own
     // file, which is what makes them show four different icons rather than the
-    // single placeholder Roye complained about.
+    // single placeholder the maintainer complained about.
     const catalog = createIconCatalog(registry, assetExists);
     const stems = ["Notion", "Amazon", "GitLab", "Dropbox", "GitHub", "Google"].map(
         (issuer) => catalog.resolve(issuer)?.stem,

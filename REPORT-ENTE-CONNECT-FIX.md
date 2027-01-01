@@ -17,7 +17,7 @@
 
 - 合成只读拉取、同步和会话单测共 12 项通过。新增回归用例覆盖实际写入的四类计数、重复同步零写入计数和未导入条目的删除标记。
 - 在生产页面的 Chromium 上下文中携带无效合成令牌直连 Ente，请求可读取 CORS 响应，实测 ping 200、密钥 401、diff 401。
-- 真实 Ente 账号验收由 Roye 在生产环境解锁保险库后点同步。测试未使用真实凭据，也未写入生产数据。
+- 真实 Ente 账号验收由 维护者 在生产环境解锁保险库后点同步。测试未使用真实凭据，也未写入生产数据。
 - 最终部署标签为 `deploy-20261222-ente-connect-fix-v2`，代码合并提交为 `f27a8cbd28`。[构建](https://github.com/chuyiyue/AuthWorkers/actions/runs/50865778322)和[部署](https://github.com/chuyiyue/AuthWorkers/actions/runs/50865783849)均通过。生产 `/api/v1/health` 返回 HTTP 200、`status: ok`、`version: 0.1.0`。
 - 使用生产页面静态资源和 Chromium 浏览器拦截接口，模拟已绑定的 Ente Auth 会话和保险库。真实前端代码解封合成会话及 Auth 密钥，读取分页和删除标记，提交 7 次加密写入到夹具。手动同步显示新增、更新、删除、移入回收站各 1 条。验证了 HTTP 403、503、无效响应、解密失败、网络失败及 401 重新绑定提示，失败期间写入次数未增加。
 - [桌面](ente-connect-shots/desktop-complete.png)和[手机](ente-connect-shots/mobile-complete.png)各保留四张截图，覆盖进行中、完成、HTTP 403 和会话过期。1440×900 和 390×844 均验证图标正常加载，按钮互不重叠，页面无横向溢出。

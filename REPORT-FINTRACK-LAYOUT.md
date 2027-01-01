@@ -4,7 +4,7 @@
 协调员亲自实施：Codex box3 额度耗尽未落地、Grok box1 free 限额、cmd 额度耗尽、dl 登录验证失败。
 
 ## 盘点与形态说明
-onme 无侧栏：顶栏品牌+菜单、设置页 52px 行是 Roye 既定形态，不另造侧栏。共享层在 web/apps/auth/src/components/auth-workers/ui.tsx（PageShell/Card/SectionHeader/ListRow/Chip）与 design.ts，上游文件零改动。
+onme 无侧栏：顶栏品牌+菜单、设置页 52px 行是 维护者 既定形态，不另造侧栏。共享层在 web/apps/auth/src/components/auth-workers/ui.tsx（PageShell/Card/SectionHeader/ListRow/Chip）与 design.ts，上游文件零改动。
 
 ## 改动
 - 面包屑：PageShell 在二级页（backTo 存在）显示父级灰（验证码/设置）› 当前黑，可点回父级；一级页不显示。标题 26px/600，副标题灰一行沿用。
@@ -20,4 +20,4 @@ onme 无侧栏：顶栏品牌+菜单、设置页 52px 行是 Roye 既定形态�
 - 生产构建由 deploy workflow 执行（本地缺 Rust wasm 工具链未跑 build:auth）。
 
 ## 残留
-无侧栏分组/连线（形态既定）；截图待生产部署后 Roye 刷新确认。
+无侧栏分组/连线（形态既定）；截图待生产部署后 维护者 刷新确认。

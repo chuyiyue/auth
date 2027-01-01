@@ -5,7 +5,7 @@ import type { VaultEntry } from "@/services/auth-workers/vault/types";
  *
  * The vault screen shows every source at once, so an entry that exists in this
  * deployment's vault and, mirrored, in an Ente account, arrives twice. Showing
- * it twice is what Roye flagged; the storage rule is the opposite — neither
+ * it twice is what the maintainer flagged; the storage rule is the opposite — neither
  * copy may be dropped, because each is the other's backup.
  *
  * So the merge is display only, and it is keyed on the fields that make two

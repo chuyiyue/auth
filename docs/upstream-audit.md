@@ -117,7 +117,7 @@ Workers Static Assets 可根据文件布局匹配无扩展名的 HTML 路径。�
 
 **其他官方交接方式核实**。粘贴会话令牌：上游没有该入口，也没有对应的公开 API，不虚构。扫码或移动端批准：仅用于登录批准，不能替代本次 Passkey 二次验证。恢复密钥：真实存在，`GET /users/two-factor/recover` 与 `POST /users/two-factor/remove`（`server/cmd/museum/main.go:752-754`、`server/pkg/controller/user/passkey.go` 的 `SkipPasskeyVerification`）在 `twoFactorType=passkey` 时用恢复密钥换回登录响应，页面是 Accounts 的 `two-factor/recover`；它要求用户持有恢复密钥。官方网页版（`https://ente.com/auth/`）自己能在 Ente 源上完成 Passkey，登录后可用本部署的官方导出/导入往返。
 
-**未验收项**：真实账号的 Passkey 登录未实测（本线不登录任何 Ente 账号），只核对了源码、公开端点与合成夹具；上线前需要 Roye 用一个开了 Passkey 的账号走一遍。
+**未验收项**：真实账号的 Passkey 登录未实测（本线不登录任何 Ente 账号），只核对了源码、公开端点与合成夹具；上线前需要 维护者 用一个开了 Passkey 的账号走一遍。
 
 `web/packages/base/origins.ts` 默认指向 `https://api.ente.com`，支持配置 API origin。`server/cmd/museum/main.go` 的 `cors()` 将请求 Origin 写入允许来源，允许 credentials、`X-Auth-Token` 等头，OPTIONS 返回 200。该证据限于固定源码，Ente Cloud 边缘和将来的项目域名未做运行配置验证。
 
@@ -127,7 +127,7 @@ Workers Static Assets 可根据文件布局匹配无扩展名的 HTML 路径。�
 
 ## 已定目标与资源快照
 
-Roye 于 2026 年 12 月 21 日确定仓库为 `chuyiyue/AuthWorkers`，部署目标为 OnSaas Cloudflare 账号（ID `22788d96116325ff531105e98c23bc95`，workers.dev 子域 `onw`），目标来源为 `https://auth.oonn.me`。协调员的 `gh repo view` 和 `gh api repos/chuyiyue/AuthWorkers` 均返回 404，按简报确认名称可用，待选定 fork 或抽取形态后再创建。22:59 SGT 的只读核查显示 OnSaas 有 14 个 Worker，无 `auth-workers` 或名称含 auth 的 Worker；有 10 个 KV 命名空间（`per_page=100`），无 `auth-workers` 或 `AUTH_KV`，唯一名称含 auth 的 `inkstone-oauth-kv` 与本项目无关，现有命名空间含 `folder-kv`。账号下 zones 为 `oonn.me`、`oonn.pp.ua`，目标域名的 DoH 查询当时返回 NXDOMAIN。以上为协调员在 `BRIEF-PHASE0.md` 记录的快照。
+维护者 于 2026 年 12 月 21 日确定仓库为 `chuyiyue/AuthWorkers`，部署目标为 OnSaas Cloudflare 账号（ID `22788d96116325ff531105e98c23bc95`，workers.dev 子域 `onw`），目标来源为 `https://auth.oonn.me`。协调员的 `gh repo view` 和 `gh api repos/chuyiyue/AuthWorkers` 均返回 404，按简报确认名称可用，待选定 fork 或抽取形态后再创建。22:59 SGT 的只读核查显示 OnSaas 有 14 个 Worker，无 `auth-workers` 或名称含 auth 的 Worker；有 10 个 KV 命名空间（`per_page=100`），无 `auth-workers` 或 `AUTH_KV`，唯一名称含 auth 的 `inkstone-oauth-kv` 与本项目无关，现有命名空间含 `folder-kv`。账号下 zones 为 `oonn.me`、`oonn.pp.ua`，目标域名的 DoH 查询当时返回 NXDOMAIN。以上为协调员在 `BRIEF-PHASE0.md` 记录的快照。
 
 ### OnSaas KV 共享额度
 
@@ -143,7 +143,7 @@ Roye 于 2026 年 12 月 21 日确定仓库为 `chuyiyue/AuthWorkers`，部署�
 
 ## 阻塞和默认关闭能力
 
-Roye 于 23:00 SGT 将专用 Ente 测试账号留待 v0.1 确定。真实账号解密与官方客户端对照、导出及官方往返导入验证均为 v0.1 的前置待办，须在通过相关能力验收前完成。Phase 0 未注册或登录任何 Ente 账号。证据见 `BRIEF-PHASE0.md` 补充决定三。
+维护者 于 23:00 SGT 将专用 Ente 测试账号留待 v0.1 确定。真实账号解密与官方客户端对照、导出及官方往返导入验证均为 v0.1 的前置待办，须在通过相关能力验收前完成。Phase 0 未注册或登录任何 Ente 账号。证据见 `BRIEF-PHASE0.md` 补充决定三。
 
 下表是拟议的项目 capability flags。每项保持 `false`，待对应验收完成后再启用。
 

@@ -5,7 +5,7 @@ import type { VaultKV } from "./vault";
 /**
  * What an MCP client may read, and everything that decides it.
  *
- * The design is Roye's (2026-12-22 23:52): an MCP client may be given a data
+ * The design is the maintainer's (2026-12-22 23:52): an MCP client may be given a data
  * source, or a source's tags, and it may only ever ask this deployment for the
  * code it produces — never for a secret. This module holds the three pieces
  * that decision rests on:

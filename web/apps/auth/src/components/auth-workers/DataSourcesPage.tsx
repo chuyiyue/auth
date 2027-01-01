@@ -65,7 +65,7 @@ import { VaultRecoveryCard } from "./VaultRebuild";
  * their own, so two bindings read as two sources and not as one card with two
  * rows. The editor and the session switch open under the card they belong to.
  *
- * Roye 2026-12-22 17:24: the sync history lives here too. The page is two
+ * The maintainer 2026-12-22 17:24: the sync history lives here too. The page is two
  * sections — sources above, history below — instead of two settings rows that
  * opened two panels of the same thing. Every card is one shape (`AccountHead`
  * plus one line of controls), so the state bubble sits on the same trailing

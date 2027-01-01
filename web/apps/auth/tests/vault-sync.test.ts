@@ -93,7 +93,7 @@ test("pulls and edits in both directions but never creates in Ente from a scan",
     const f = fixture();
     f.add();
     f.remote("incoming", "From Ente", true);
-    // Roye 19:21: a scan imports from Ente and writes nothing back. The pending
+    // The maintainer 19:21: a scan imports from Ente and writes nothing back. The pending
     // KV row stays pending instead of being created upstream.
     expect((await f.syncNow()).log.map(({ action }) => action)).toEqual([
         "create",

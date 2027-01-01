@@ -1,7 +1,7 @@
 /**
  * Draw the project's four logos with a continuous-curvature (squircle) base.
  *
- * Roye's note was "项目 logo 用圆角啊，参考小米 logo 的圆角曲率". A rounded
+ * The maintainer's note was "项目 logo 用圆角啊，参考小米 logo 的圆角曲率". A rounded
  * rectangle is not that: its corner turns at a constant radius and then meets the
  * straight edge with a visible kink, which is why `rx` looks cheap next to a real
  * app icon. Xiaomi's icon and modern platform icons use a superellipse — the

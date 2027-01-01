@@ -7,7 +7,7 @@ import { vaultEnUS, vaultZhCN, vaultZhTW } from "../src/i18n/vault";
 /**
  * The screens after the vault password was removed.
  *
- * Roye 2026-12-22 09:11 removed the vault password and the PIN, and 09:13 asked
+ * The maintainer 2026-12-22 09:11 removed the vault password and the PIN, and 09:13 asked
  * for one flat settings list with the menu cut down to the codes page and
  * signing out. Those are UI decisions, so they are checked against the source
  * that renders them: no unlock/password/PIN copy may come back, and the vault's
@@ -196,7 +196,7 @@ test("settings is one flat list, and the menu keeps only trash, settings and sig
     const vault = read("components/auth-workers/VaultPage.tsx");
     expect(vault).not.toContain("VaultSectionMenu");
     expect(vault).toContain("router.query.panel");
-    // Roye 2026-12-22 17:24 merged the sync history into the data sources
+    // The maintainer 2026-12-22 17:24 merged the sync history into the data sources
     // screen: the old panel is a forward, never a second copy of the page.
     expect(settings).not.toContain("/vault?panel=sync");
     expect(vault).toContain('"/data-sources#sync-history"');

@@ -1,7 +1,7 @@
 /**
  * Round three: the source marks on the code cards.
  *
- * Roye's call — a card only names its source when the code is a conflict to
+ * The maintainer's call — a card only names its source when the code is a conflict to
  * resolve (two sources hold it, or several stored rows were merged into one
  * card). A single-source card draws nothing and keeps no empty slot.
  *

@@ -1,7 +1,7 @@
 /**
  * What this browser deletes.
  *
- * Roye 02:18 drew the line: the vault's state — the lock policy, whether it is
+ * The maintainer 02:18 drew the line: the vault's state — the lock policy, whether it is
  * open, the PIN box, the device record, the attempt counters, the device marker
  * — lives in KV and follows the account. A browser keeps no vault state at all,
  * and nothing here writes any.

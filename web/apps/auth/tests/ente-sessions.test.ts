@@ -170,7 +170,7 @@ test("records restoration failures once without duplicating restored syncs", asy
 
     // Vault error: fetch rejects, recorded once with failure { kind: "vault" }.
     // A page-open restore is told not to sync, so even a failure records
-    // nothing: the user did not ask for a run (Roye 2026-12-22 19:14).
+    // nothing: the user did not ask for a run (the maintainer 2026-12-22 19:14).
     vi.stubGlobal(
         "fetch",
         vi.fn<typeof globalThis.fetch>(async () => {

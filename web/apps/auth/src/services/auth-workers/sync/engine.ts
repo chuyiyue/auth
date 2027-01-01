@@ -48,7 +48,7 @@ export interface SyncCapabilities {
 /**
  * The one write capability a scan may use: none.
  *
- * Roye 2026-12-22 19:21: a scan (`syncNow`, a restore, a pull) only reads Ente
+ * The maintainer 2026-12-22 19:21: a scan (`syncNow`, a restore, a pull) only reads Ente
  * and writes KV. Writing back is a single-entry action the user takes on one
  * code, and the engine that scans has no way to know which row that is — so it
  * never writes, whatever flags its caller passes.
@@ -353,7 +353,7 @@ export function createSyncEngine(
                 extra: _extra,
                 ...base
             } = previous ?? {};
-            // Roye 19:21 rule 1: a pull writes KV and nothing about the target
+            // The maintainer 19:21 rule 1: a pull writes KV and nothing about the target
             // choice. A row that already exists keeps the targets the user set —
             // a target they removed must not come back — so only a row this pull
             // creates gets the source it was read from.
@@ -754,7 +754,7 @@ export function createSyncEngine(
     };
 
     /**
-     * Roye 19:21 rule 3: one explicitly chosen KV entry, one target source.
+     * The maintainer 19:21 rule 3: one explicitly chosen KV entry, one target source.
      *
      * This is the only path in the engine that can write to Ente, and nothing
      * calls it on its own: no scan, no restore, no pull, no conflict resolution.

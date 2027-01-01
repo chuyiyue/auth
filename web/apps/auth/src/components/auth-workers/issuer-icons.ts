@@ -169,7 +169,7 @@ export const emptyIconCatalog: IconCatalog = {
 /**
  * Build the catalogue from the registry JSON. Entries whose artwork is missing
  * are dropped, so the UI can never ask for a file that is not there — that was
- * the broken-image placeholder Roye flagged.
+ * the broken-image placeholder the maintainer flagged.
  */
 export function createIconCatalog(
     raw: string,

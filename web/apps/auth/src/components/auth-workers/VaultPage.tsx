@@ -95,7 +95,7 @@ const VaultPage: React.FC = () => {
     // Which of the vault's two sections is showing. It used to be a menu in the
     // header; those entries are rows in settings now, and they arrive here as
     // `?panel=`. The third one, `sync`, moved to the data sources screen when
-    // Roye merged the two pages, so a link that still says `panel=sync` lands on
+    // The maintainer merged the two pages, so a link that still says `panel=sync` lands on
     // the history section of that page instead of a panel that no longer exists.
     const [section, setSection] = useState<"codes" | "trash">("codes");
     useEffect(() => {

@@ -1,6 +1,6 @@
 # REPORT-DATASOURCE-MOBILE-FIX: 数据源页手机版修复与底栏清理
 
-分支 `feat/datasource-mobile-fix` → 合并进 `feat/auth-workers-v0.1`。本文件记录 Roye 2026-12-22 03:36 截图里的五个缺陷、修法、全站扫描、验证证据与部署结果。
+分支 `feat/datasource-mobile-fix` → 合并进 `feat/auth-workers-v0.1`。本文件记录 维护者 2026-12-22 03:36 截图里的五个缺陷、修法、全站扫描、验证证据与部署结果。
 
 ## 一、交付摘要
 
@@ -170,9 +170,9 @@ auth 唯一失败是 `tests/extension-cache.test.ts` 的既有失败：在改动
 
 未改 i18n 文案：`同步` / `编辑` / `解绑` 仍是最短名词，`data-source-ui.test.ts` 的三语言断言继续通过。
 
-## 七、追加：Roye 03:38 主面板截图（来源标志并入标题行 + 卡片收紧）
+## 七、追加：维护者 03:38 主面板截图（来源标志并入标题行 + 卡片收紧）
 
-Roye 03:38 主面板截图指出：来源标志（小 e 图标）单独占了一行，要求放到条目标题（issuer）后面，主面板整体排版收紧。本轮只动 `VaultCodeCard` 与 `VaultPage` 的排版，不碰真实 OTP / Ente 账号，截图全部使用 `vault-demo` 合成数据。
+维护者 03:38 主面板截图指出：来源标志（小 e 图标）单独占了一行，要求放到条目标题（issuer）后面，主面板整体排版收紧。本轮只动 `VaultCodeCard` 与 `VaultPage` 的排版，不碰真实 OTP / Ente 账号，截图全部使用 `vault-demo` 合成数据。
 
 ### 改动
 

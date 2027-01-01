@@ -14,7 +14,7 @@ import { fontSize } from "./design";
  * The Ente session's own sync switch, inside the source's card.
  *
  * It used to live on a second card under the account's summary card, which is
- * exactly the "two big cards for one account" Roye flagged. The switch now
+ * exactly the "two big cards for one account" the maintainer flagged. The switch now
  * opens with the row's editor, in the same card as the account it belongs to.
  */
 export const SourceSessionToggle: React.FC<{

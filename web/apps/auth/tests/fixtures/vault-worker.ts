@@ -20,7 +20,7 @@ import { sealVaultKey, type WrappedVaultKey } from "./worker-bridge";
  * `migrated` flag on the status, and the same codes for the same refusals.
  * Every value here is a fixture and no request leaves this process.
  *
- * The vault password and the PIN are gone (Roye 2026-12-22 09:11), so nothing
+ * The vault password and the PIN are gone (the maintainer 2026-12-22 09:11), so nothing
  * in this fixture can be unlocked with a password: the session cookie is the
  * whole proof and `GET /vault/key` is the whole unlock. The single exception is
  * `legacyVault`, which builds a vault sealed under a password by the version

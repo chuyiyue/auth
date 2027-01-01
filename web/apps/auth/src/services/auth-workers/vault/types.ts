@@ -115,7 +115,7 @@ export interface CipherBox {
 /**
  * The stored wrap of the master key.
  *
- * After the vault password was removed (Roye 09:11) nothing the user knows
+ * After the vault password was removed (the maintainer 09:11) nothing the user knows
  * seals this any more: it is sealed under a random 32-byte wrapping key that
  * exists only in memory during a migration, which is what makes the stored
  * envelope useless on its own. The entries are wrapped by the master key that

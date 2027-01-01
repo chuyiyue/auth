@@ -4,7 +4,7 @@ import type { ChipTone } from "./ui";
 /**
  * Sync state as a bubble with numbers, never as text that replaces a button.
  *
- * Roye 2026-12-22 17:24 said it twice: 「状态不要显示纯文字」 and the right edge
+ * The maintainer 2026-12-22 17:24 said it twice: 「状态不要显示纯文字」 and the right edge
  * of the card must not be empty. So the state is a chip on the row's trailing
  * line — colour, a short word and the numbers that belong to it — and the
  * button beside it keeps one fixed label while it works.

@@ -10,7 +10,7 @@ import {
 /**
  * Opening the vault must not sync.
  *
- * Roye 2026-12-22 19:14: 验证码同步改手动同步，不要每次打开都刷新. The tests
+ * The maintainer 2026-12-22 19:14: 验证码同步改手动同步，不要每次打开都刷新. The tests
  * below pin that rule where the screens actually use it:
  *
  * - `unlock()` — every open, refresh, route change and second tab — reads the
